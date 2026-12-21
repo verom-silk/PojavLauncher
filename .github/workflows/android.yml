@@ -125,4 +125,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest -y --cleanup-tag || true
-          gh release create latest out/app-debug.apk --title "Latest build" --notes "Debug build of commit ${{ github.sha }}" --target ${{ github.sha }}
+          gh release create latest out/app-debug.apk out/app-debug-noruntime.apk --title "Latest build" --notes "Debug build of commit ${{ github.sha }}" --target ${{ github.sha }}
