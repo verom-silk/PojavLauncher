@@ -65,7 +65,7 @@
         <item name="android:layout_height">match_parent</item>
     </style>
 
-    <style name="VenomTheme.RedInferno">
+    <style name="VenomTheme.RedInferno" parent="">
         <item name="venomAccent">#DC2626</item>
         <item name="venomAccentEnd">#F97316</item>
         <item name="venomAccentLight">#FCA5A5</item>
@@ -81,7 +81,7 @@
         <item name="venomNebulaB">#44C2410C</item>
     </style>
 
-    <style name="VenomTheme.BlueNeon">
+    <style name="VenomTheme.BlueNeon" parent="">
         <item name="venomAccent">#0EA5E9</item>
         <item name="venomAccentEnd">#22D3EE</item>
         <item name="venomAccentLight">#7DD3FC</item>
@@ -97,7 +97,7 @@
         <item name="venomNebulaB">#442563EB</item>
     </style>
 
-    <style name="VenomTheme.Galaxy">
+    <style name="VenomTheme.Galaxy" parent="">
         <item name="venomAccent">#6366F1</item>
         <item name="venomAccentEnd">#EC4899</item>
         <item name="venomAccentLight">#C7D2FE</item>
@@ -113,7 +113,7 @@
         <item name="venomNebulaB">#446366F1</item>
     </style>
 
-    <style name="VenomTheme.Cyberpunk">
+    <style name="VenomTheme.Cyberpunk" parent="">
         <item name="venomAccent">#EC4899</item>
         <item name="venomAccentEnd">#22D3EE</item>
         <item name="venomAccentLight">#F9A8D4</item>
