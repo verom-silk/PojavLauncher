@@ -150,7 +150,7 @@ android {
             // multiDexEnabled = true
             // debuggable = true
             resValue 'string', 'storageProviderAuthorities', 'com.veromsilk.mylauncher.scoped.gamefolder'
-            XX
+            resValue 'string', 'application_package', 'com.veromsilk.mylauncher'
         }
         gplay {
             initWith release
