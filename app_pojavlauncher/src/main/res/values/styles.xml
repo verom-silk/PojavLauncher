@@ -81,6 +81,22 @@
         <item name="venomNebulaB">#44C2410C</item>
     </style>
 
+    <style name="VenomTheme.Technoblade" parent="">
+        <item name="venomAccent">#E11D2E</item>
+        <item name="venomAccentEnd">#FFC83D</item>
+        <item name="venomAccentLight">#FFD66B</item>
+        <item name="venomBannerStart">#E11D2E</item>
+        <item name="venomBannerEnd">#FFC83D</item>
+        <item name="venomHeroStart">#F0501012</item>
+        <item name="venomHeroCenter">#F0701418</item>
+        <item name="venomHeroEnd">#F02A0A0C</item>
+        <item name="venomSpaceA">#FF0C0405</item>
+        <item name="venomSpaceB">#FF1C0709</item>
+        <item name="venomSpaceC">#FF2B0B0E</item>
+        <item name="venomNebulaA">#55E11D2E</item>
+        <item name="venomNebulaB">#44FFB020</item>
+    </style>
+
     <style name="VenomTheme.BlueNeon" parent="">
         <item name="venomAccent">#0EA5E9</item>
         <item name="venomAccentEnd">#22D3EE</item>

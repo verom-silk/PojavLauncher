@@ -358,6 +358,7 @@ public class LauncherActivity extends BaseActivity {
             {R.id.nav_home}, {R.id.nav_mods}, {R.id.nav_modpacks}, {R.id.nav_versions}, {R.id.nav_settings}};
 
     private void setupBottomNav() {
+        for (int[] n : NAV) net.kdt.pojavlaunch.customui.Motion.pressable(findViewById(n[0]));
         findViewById(R.id.nav_home).setOnClickListener(v -> Tools.backToMainMenu(this));
         findViewById(R.id.nav_mods).setOnClickListener(v -> navTo(net.kdt.pojavlaunch.fragments.ModsFragment.class,
                 net.kdt.pojavlaunch.fragments.ModsFragment.TAG));
@@ -388,6 +389,10 @@ public class LauncherActivity extends BaseActivity {
             View item = findViewById(n[0]);
             if (item == null) continue;
             int c = n[0] == active ? on : off;
+            View ic = item.findViewById(getResources().getIdentifier(
+                    getResources().getResourceEntryName(n[0]) + "_icon", "id", getPackageName()));
+            ic.animate().scaleX(n[0] == active ? 1.22f : 1f).scaleY(n[0] == active ? 1.22f : 1f)
+                    .setDuration(260).setInterpolator(new android.view.animation.OvershootInterpolator(3f)).start();
             ((android.widget.ImageView) item.findViewById(getResources().getIdentifier(
                     getResources().getResourceEntryName(n[0]) + "_icon", "id", getPackageName()))).setColorFilter(c);
             ((android.widget.TextView) item.findViewById(getResources().getIdentifier(
