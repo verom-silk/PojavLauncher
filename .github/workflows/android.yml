@@ -33,35 +33,17 @@ jobs:
           cd app_pojavlauncher/libs
           wget https://github.com/PojavLauncherTeam/LTW/releases/latest/download/ltw-release.aar
 
-      - name: Get JRE 8
-        uses: dawidd6/action-download-artifact@v9
-        with:
-          workflow: build.yml
-          path: app_pojavlauncher/src/main/assets/components/jre
-          workflow_conclusion: success
-          repo: PojavLauncherTeam/android-openjdk-build-multiarch
-          branch: buildjre8
-          name: jre8-pojav
-
-      - name: Get JRE17
-        uses: dawidd6/action-download-artifact@v9
-        with:
-          workflow: build.yml
-          path: app_pojavlauncher/src/main/assets/components/jre-new
-          workflow_conclusion: success
-          repo: PojavLauncherTeam/android-openjdk-build-multiarch
-          branch: buildjre17-21
-          name: jre17-pojav
-
-      - name: Get JRE21
-        uses: dawidd6/action-download-artifact@v9
-        with:
-          workflow: build.yml
-          path: app_pojavlauncher/src/main/assets/components/jre-21
-          workflow_conclusion: success
-          repo: PojavLauncherTeam/android-openjdk-build-multiarch
-          branch: buildjre17-21
-          name: jre21-pojav
+      - name: Get Java runtimes from the official release APK
+        run: |
+          # The upstream CI artifacts have expired, so take the runtimes from the last official release.
+          wget -q -O /tmp/pojav.apk https://github.com/PojavLauncherTeam/PojavLauncher/releases/download/v3.3.0-testing/PojavLauncher.apk
+          mkdir /tmp/pojav && cd /tmp/pojav
+          unzip -q /tmp/pojav.apk 'assets/components/*'
+          ls assets/components
+          for d in jre jre-new jre-21; do
+            mkdir -p "$GITHUB_WORKSPACE/app_pojavlauncher/src/main/assets/components/$d"
+            cp -r "assets/components/$d/." "$GITHUB_WORKSPACE/app_pojavlauncher/src/main/assets/components/$d/"
+          done
 
       - uses: gradle/actions/setup-gradle@v4
         with:
