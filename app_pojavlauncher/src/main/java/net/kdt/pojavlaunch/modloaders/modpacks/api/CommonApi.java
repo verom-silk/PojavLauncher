@@ -29,7 +29,10 @@ public class CommonApi implements ModpackApi {
     public CommonApi(String curseforgeApiKey) {
         mCurseforgeApi = new CurseforgeApi(curseforgeApiKey);
         mModrinthApi = new ModrinthApi();
-        mModpackApis = new ModpackApi[]{mModrinthApi, mCurseforgeApi};
+        boolean hasCfKey = curseforgeApiKey != null && curseforgeApiKey.trim().length() > 8
+                && !curseforgeApiKey.trim().equals("DUMMY");
+        mModpackApis = hasCfKey ? new ModpackApi[]{mModrinthApi, mCurseforgeApi}
+                : new ModpackApi[]{mModrinthApi};
     }
 
     @Override

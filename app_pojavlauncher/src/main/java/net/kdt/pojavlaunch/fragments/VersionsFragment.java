@@ -116,11 +116,7 @@ public class VersionsFragment extends Fragment {
         mInstallerDesc.setText(desc);
         mInstallerButton.setText("Open " + name + " installer");
         mInstallerButton.setOnClickListener(v -> {
-            if (Tools.isLocalProfile(requireContext()) || Tools.isDemoProfile(requireContext())) {
-                Toast.makeText(requireContext(), R.string.toast_not_available_demo, Toast.LENGTH_LONG).show();
-            } else {
-                Tools.swapFragment(requireActivity(), fragment, tag, null);
-            }
+            Tools.swapFragment(requireActivity(), fragment, tag, null);
         });
     }
 

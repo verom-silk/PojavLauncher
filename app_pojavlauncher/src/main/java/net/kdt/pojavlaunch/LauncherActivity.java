@@ -71,6 +71,7 @@ public class LauncherActivity extends BaseActivity {
     private final FragmentManager.FragmentLifecycleCallbacks mFragmentCallbackListener = new FragmentManager.FragmentLifecycleCallbacks() {
         @Override
         public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment f) {
+            updateBottomNav(f);
             mSettingsButton.setImageDrawable(ContextCompat.getDrawable(getBaseContext(), f instanceof MainMenuFragment
                     ? R.drawable.ic_menu_settings : R.drawable.ic_menu_home));
         }
@@ -213,6 +214,7 @@ public class LauncherActivity extends BaseActivity {
         ProgressKeeper.addTaskCountListener((mProgressServiceKeeper = new ProgressServiceKeeper(this)));
 
         mSettingsButton.setOnClickListener(mSettingButtonListener);
+        setupBottomNav();
         ProgressKeeper.addTaskCountListener(mProgressLayout);
         ExtraCore.addExtraListener(ExtraConstants.BACK_PREFERENCE, mBackPreferenceListener);
         ExtraCore.addExtraListener(ExtraConstants.SELECT_AUTH_METHOD, mSelectAuthMethod);
@@ -352,6 +354,47 @@ public class LauncherActivity extends BaseActivity {
     }
 
     /** Stuff all the view boilerplate here */
+    private static final int[][] NAV = {
+            {R.id.nav_home}, {R.id.nav_mods}, {R.id.nav_modpacks}, {R.id.nav_versions}, {R.id.nav_settings}};
+
+    private void setupBottomNav() {
+        findViewById(R.id.nav_home).setOnClickListener(v -> Tools.backToMainMenu(this));
+        findViewById(R.id.nav_mods).setOnClickListener(v -> navTo(net.kdt.pojavlaunch.fragments.ModsFragment.class,
+                net.kdt.pojavlaunch.fragments.ModsFragment.TAG));
+        findViewById(R.id.nav_modpacks).setOnClickListener(v -> navTo(net.kdt.pojavlaunch.fragments.SearchModFragment.class,
+                net.kdt.pojavlaunch.fragments.SearchModFragment.TAG));
+        findViewById(R.id.nav_versions).setOnClickListener(v -> navTo(net.kdt.pojavlaunch.fragments.VersionsFragment.class,
+                net.kdt.pojavlaunch.fragments.VersionsFragment.TAG));
+        findViewById(R.id.nav_settings).setOnClickListener(v -> navTo(LauncherPreferenceFragment.class, SETTING_FRAGMENT_TAG));
+    }
+
+    private void navTo(Class<? extends Fragment> cls, String tag) {
+        Fragment cur = getSupportFragmentManager().findFragmentById(mFragmentView.getId());
+        if (cur != null && cls.isInstance(cur)) return;
+        getSupportFragmentManager().popBackStackImmediate("ROOT", 0);
+        Tools.swapFragment(this, cls, tag, null);
+    }
+
+    private void updateBottomNav(Fragment f) {
+        int active = R.id.nav_home;
+        if (f instanceof net.kdt.pojavlaunch.fragments.ModsFragment) active = R.id.nav_mods;
+        else if (f instanceof net.kdt.pojavlaunch.fragments.SearchModFragment) active = R.id.nav_modpacks;
+        else if (f instanceof net.kdt.pojavlaunch.fragments.VersionsFragment) active = R.id.nav_versions;
+        else if (f instanceof LauncherPreferenceFragment) active = R.id.nav_settings;
+        else if (!(f instanceof MainMenuFragment)) active = 0;
+        int on = ContextCompat.getColor(this, R.color.accent_light);
+        int off = ContextCompat.getColor(this, R.color.secondary_text);
+        for (int[] n : NAV) {
+            View item = findViewById(n[0]);
+            if (item == null) continue;
+            int c = n[0] == active ? on : off;
+            ((android.widget.ImageView) item.findViewById(getResources().getIdentifier(
+                    getResources().getResourceEntryName(n[0]) + "_icon", "id", getPackageName()))).setColorFilter(c);
+            ((android.widget.TextView) item.findViewById(getResources().getIdentifier(
+                    getResources().getResourceEntryName(n[0]) + "_label", "id", getPackageName()))).setTextColor(c);
+        }
+    }
+
     private void bindViews(){
         mFragmentView = findViewById(R.id.container_fragment);
         mSettingsButton = findViewById(R.id.setting_button);

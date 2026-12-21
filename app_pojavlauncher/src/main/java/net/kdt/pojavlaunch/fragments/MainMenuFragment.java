@@ -184,11 +184,7 @@ public class MainMenuFragment extends Fragment {
     }
 
     private void openOnlineFeature(Class<? extends androidx.fragment.app.Fragment> fragment, String tag) {
-        if (Tools.isLocalProfile(requireContext()) || Tools.isDemoProfile(requireContext())) {
-            Toast.makeText(requireContext(), R.string.toast_not_available_demo, Toast.LENGTH_LONG).show();
-        } else {
-            Tools.swapFragment(requireActivity(), fragment, tag, null);
-        }
+        Tools.swapFragment(requireActivity(), fragment, tag, null);
     }
 
     // ---------------------------------------------------------------- profile
