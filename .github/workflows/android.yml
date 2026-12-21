@@ -36,7 +36,7 @@ jobs:
       - name: Get Java runtimes from the official release APK
         run: |
           # The upstream CI artifacts have expired, so take the runtimes from the last official release.
-          wget -q -O /tmp/pojav.apk https://github.com/PojavLauncherTeam/PojavLauncher/releases/download/v3.3.0-testing/PojavLauncher.apk
+          wget -q -O /tmp/pojav.apk https://github.com/PojavLauncherTeam/PojavLauncher/releases/download/gladiolus/PojavLauncher.apk
           mkdir /tmp/pojav && cd /tmp/pojav
           unzip -q /tmp/pojav.apk 'assets/components/*'
           ls assets/components
