@@ -434,11 +434,11 @@
     <!-- Friends feature -->
     <string name="friends_title">Friends</string>
     <string name="friends_add">Add friend</string>
-    <string name="friends_add_hint">Friend's username</string>
+    <string name="friends_add_hint">Friend\'s username</string>
     <string name="friends_empty">No friends yet. Tap + to add one.</string>
     <string name="friends_not_configured">Friends server is not set up.</string>
     <string name="friends_unavailable">Friends are not available for this account.</string>
-    <string name="friends_offline_error">Can't reach the friends server.</string>
+    <string name="friends_offline_error">Can\'t reach the friends server.</string>
     <string name="friends_online">Online</string>
     <string name="friends_offline">Offline</string>
     <string name="friends_remove_title">Remove friend?</string>
