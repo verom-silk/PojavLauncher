@@ -6,6 +6,8 @@ import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.RadialGradient;
 import android.graphics.Shader;
+import android.util.TypedValue;
+import net.kdt.pojavlaunch.R;
 import android.util.AttributeSet;
 import android.view.View;
 
@@ -50,23 +52,32 @@ public class SpaceBackgroundView extends View {
         }
     }
 
+    private int attr(int attrId, int fallback) {
+        TypedValue tv = new TypedValue();
+        if (getContext().getTheme().resolveAttribute(attrId, tv, true)
+                && tv.type >= TypedValue.TYPE_FIRST_COLOR_INT && tv.type <= TypedValue.TYPE_LAST_COLOR_INT) {
+            return tv.data;
+        }
+        return fallback;
+    }
+
     @Override
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
         if (w == 0 || h == 0) return;
         mSkyGradient = new LinearGradient(0, 0, w, h,
-                new int[]{0xFF05030F, 0xFF0B0F2A, 0xFF150B2E},
+                new int[]{attr(R.attr.venomSpaceA, 0xFF05030F), attr(R.attr.venomSpaceB, 0xFF0B0F2A), attr(R.attr.venomSpaceC, 0xFF150B2E)},
                 new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP);
 
         float radiusA = Math.max(w, h) * 0.45f;
         mNebulaAX = w * 0.75f; mNebulaAY = h * 0.3f;
         mNebulaA = new RadialGradient(mNebulaAX, mNebulaAY, radiusA,
-                new int[]{0x553A1C71, 0x00000000}, null, Shader.TileMode.CLAMP);
+                new int[]{attr(R.attr.venomNebulaA, 0x553A1C71), 0x00000000}, null, Shader.TileMode.CLAMP);
 
         float radiusB = Math.max(w, h) * 0.4f;
         mNebulaBX = w * 0.2f; mNebulaBY = h * 0.85f;
         mNebulaB = new RadialGradient(mNebulaBX, mNebulaBY, radiusB,
-                new int[]{0x44134E8A, 0x00000000}, null, Shader.TileMode.CLAMP);
+                new int[]{attr(R.attr.venomNebulaB, 0x44134E8A), 0x00000000}, null, Shader.TileMode.CLAMP);
     }
 
     @Override

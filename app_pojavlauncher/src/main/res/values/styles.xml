@@ -10,6 +10,19 @@
         <item name="preferenceTheme">@style/PreferenceThemeOverlay.v14.Material</item>
 
         <item name="android:textSize">@dimen/_12ssp</item>
+        <item name="venomAccent">#7C3AED</item>
+        <item name="venomAccentEnd">#A855F7</item>
+        <item name="venomAccentLight">#C4B5FD</item>
+        <item name="venomBannerStart">#7C3AED</item>
+        <item name="venomBannerEnd">#DB2777</item>
+        <item name="venomHeroStart">#F02E1065</item>
+        <item name="venomHeroCenter">#F03B1C8A</item>
+        <item name="venomHeroEnd">#F01E1B4B</item>
+        <item name="venomSpaceA">#FF05030F</item>
+        <item name="venomSpaceB">#FF0B0F2A</item>
+        <item name="venomSpaceC">#FF150B2E</item>
+        <item name="venomNebulaA">#553A1C71</item>
+        <item name="venomNebulaB">#44134E8A</item>
 
     </style>
 
@@ -50,5 +63,69 @@
         <item name="android:id">@id/dimension_tracker</item>
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">match_parent</item>
+    </style>
+
+    <style name="VenomTheme.RedInferno">
+        <item name="venomAccent">#DC2626</item>
+        <item name="venomAccentEnd">#F97316</item>
+        <item name="venomAccentLight">#FCA5A5</item>
+        <item name="venomBannerStart">#DC2626</item>
+        <item name="venomBannerEnd">#F59E0B</item>
+        <item name="venomHeroStart">#F07F1D1D</item>
+        <item name="venomHeroCenter">#F0991B1B</item>
+        <item name="venomHeroEnd">#F0450A0A</item>
+        <item name="venomSpaceA">#FF0F0305</item>
+        <item name="venomSpaceB">#FF1A0808</item>
+        <item name="venomSpaceC">#FF260A0A</item>
+        <item name="venomNebulaA">#55B91C1C</item>
+        <item name="venomNebulaB">#44C2410C</item>
+    </style>
+
+    <style name="VenomTheme.BlueNeon">
+        <item name="venomAccent">#0EA5E9</item>
+        <item name="venomAccentEnd">#22D3EE</item>
+        <item name="venomAccentLight">#7DD3FC</item>
+        <item name="venomBannerStart">#2563EB</item>
+        <item name="venomBannerEnd">#06B6D4</item>
+        <item name="venomHeroStart">#F00C4A6E</item>
+        <item name="venomHeroCenter">#F01E3A8A</item>
+        <item name="venomHeroEnd">#F00F172A</item>
+        <item name="venomSpaceA">#FF020617</item>
+        <item name="venomSpaceB">#FF06122B</item>
+        <item name="venomSpaceC">#FF0A1F4A</item>
+        <item name="venomNebulaA">#5538BDF8</item>
+        <item name="venomNebulaB">#442563EB</item>
+    </style>
+
+    <style name="VenomTheme.Galaxy">
+        <item name="venomAccent">#6366F1</item>
+        <item name="venomAccentEnd">#EC4899</item>
+        <item name="venomAccentLight">#C7D2FE</item>
+        <item name="venomBannerStart">#4F46E5</item>
+        <item name="venomBannerEnd">#EC4899</item>
+        <item name="venomHeroStart">#F01E1B4B</item>
+        <item name="venomHeroCenter">#F0312E81</item>
+        <item name="venomHeroEnd">#F0581C87</item>
+        <item name="venomSpaceA">#FF05030F</item>
+        <item name="venomSpaceB">#FF0F0A2E</item>
+        <item name="venomSpaceC">#FF1E0B3A</item>
+        <item name="venomNebulaA">#55EC4899</item>
+        <item name="venomNebulaB">#446366F1</item>
+    </style>
+
+    <style name="VenomTheme.Cyberpunk">
+        <item name="venomAccent">#EC4899</item>
+        <item name="venomAccentEnd">#22D3EE</item>
+        <item name="venomAccentLight">#F9A8D4</item>
+        <item name="venomBannerStart">#EC4899</item>
+        <item name="venomBannerEnd">#FACC15</item>
+        <item name="venomHeroStart">#F04A044E</item>
+        <item name="venomHeroCenter">#F0701A75</item>
+        <item name="venomHeroEnd">#F0083344</item>
+        <item name="venomSpaceA">#FF0A0212</item>
+        <item name="venomSpaceB">#FF12041F</item>
+        <item name="venomSpaceC">#FF071A2B</item>
+        <item name="venomNebulaA">#55D946EF</item>
+        <item name="venomNebulaB">#4406B6D4</item>
     </style>
 </resources>

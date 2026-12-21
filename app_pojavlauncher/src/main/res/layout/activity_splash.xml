@@ -35,7 +35,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="LAUNCHER"
-            android:textColor="@color/accent"
+            android:textColor="?attr/venomAccent"
             android:textSize="@dimen/_16ssp"
             android:textStyle="bold"
             android:letterSpacing="0.4" />
@@ -55,7 +55,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/_30sdp"
             android:max="100"
-            android:progressTint="@color/accent"
+            android:progressTint="?attr/venomAccent"
             android:progressBackgroundTint="#33FFFFFF" />
     </LinearLayout>
 </FrameLayout>

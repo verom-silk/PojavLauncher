@@ -15,6 +15,7 @@ public class SplashActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        net.kdt.pojavlaunch.customui.ThemeManager.apply(this);
         setContentView(R.layout.activity_splash);
         ProgressBar bar = findViewById(R.id.splash_progress);
         mAnimator = ValueAnimator.ofInt(0, 100).setDuration(1400);

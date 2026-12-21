@@ -110,9 +110,13 @@ public class MainMenuFragment extends Fragment {
         view.findViewById(R.id.modpacks_card).setOnClickListener(v -> openOnlineFeature(SearchModFragment.class, SearchModFragment.TAG));
         view.findViewById(R.id.tile_versions).setOnClickListener(v ->
                 Tools.swapFragment(requireActivity(), VersionsFragment.class, VersionsFragment.TAG, null));
-        view.findViewById(R.id.tile_mods).setOnClickListener(v -> openOnlineFeature(SearchModFragment.class, SearchModFragment.TAG));
+        view.findViewById(R.id.tile_mods).setOnClickListener(v -> openOnlineFeature(ModsFragment.class, ModsFragment.TAG));
         view.findViewById(R.id.tile_settings).setOnClickListener(v ->
                 Tools.swapFragment(requireActivity(), LauncherPreferenceFragment.class, LauncherActivity.SETTING_FRAGMENT_TAG, null));
+        view.findViewById(R.id.themes_button).setOnClickListener(v ->
+                Tools.swapFragment(requireActivity(), ThemesFragment.class, ThemesFragment.TAG, null));
+        view.findViewById(R.id.about_button).setOnClickListener(v ->
+                Tools.swapFragment(requireActivity(), AboutFragment.class, AboutFragment.TAG, null));
         final View moreStrip = view.findViewById(R.id.more_strip);
         view.findViewById(R.id.tile_more).setOnClickListener(v ->
                 moreStrip.setVisibility(moreStrip.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE));

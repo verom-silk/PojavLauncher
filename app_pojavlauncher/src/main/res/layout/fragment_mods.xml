@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent">
+
+	<net.kdt.pojavlaunch.customui.SpaceBackgroundView
+		android:layout_width="match_parent"
+		android:layout_height="match_parent" />
+
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="match_parent"
+		android:orientation="vertical"
+		android:padding="@dimen/padding_heavy">
+
+		<TextView
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:text="Mods"
+			android:textColor="@color/primary_text"
+			android:textSize="@dimen/_20ssp"
+			android:textStyle="bold" />
+
+		<TextView
+			android:id="@+id/mods_target"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="@dimen/padding_small"
+			android:textColor="?attr/venomAccentLight"
+			android:textSize="@dimen/_10ssp" />
+
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="@dimen/padding_large"
+			android:orientation="horizontal">
+			<TextView
+				android:id="@+id/mods_tab_popular"
+				android:layout_width="0dp"
+				android:layout_height="@dimen/_30sdp"
+				android:layout_weight="1"
+				android:layout_marginStart="0dp"
+				android:gravity="center"
+				android:text="Popular"
+				android:textColor="@color/primary_text"
+				android:textSize="@dimen/_10ssp"
+				android:textStyle="bold"
+				android:clickable="true"
+				android:focusable="true" />
+			<TextView
+				android:id="@+id/mods_tab_all"
+				android:layout_width="0dp"
+				android:layout_height="@dimen/_30sdp"
+				android:layout_weight="1"
+				android:layout_marginStart="@dimen/padding_medium"
+				android:gravity="center"
+				android:text="All"
+				android:textColor="@color/primary_text"
+				android:textSize="@dimen/_10ssp"
+				android:textStyle="bold"
+				android:clickable="true"
+				android:focusable="true" />
+			<TextView
+				android:id="@+id/mods_tab_installed"
+				android:layout_width="0dp"
+				android:layout_height="@dimen/_30sdp"
+				android:layout_weight="1"
+				android:layout_marginStart="@dimen/padding_medium"
+				android:gravity="center"
+				android:text="Installed"
+				android:textColor="@color/primary_text"
+				android:textSize="@dimen/_10ssp"
+				android:textStyle="bold"
+				android:clickable="true"
+				android:focusable="true" />
+		</LinearLayout>
+
+		<EditText
+			android:id="@+id/mods_search"
+			android:layout_width="match_parent"
+			android:layout_height="@dimen/_36sdp"
+			android:layout_marginTop="@dimen/padding_moderate"
+			android:background="@drawable/bg_version_pill"
+			android:hint="Search mods"
+			android:imeOptions="actionSearch"
+			android:inputType="text"
+			android:singleLine="true"
+			android:paddingHorizontal="@dimen/padding_heavy"
+			android:textColor="@color/primary_text"
+			android:textColorHint="@color/secondary_text"
+			android:textSize="@dimen/_11ssp" />
+
+		<TextView
+			android:id="@+id/mods_status"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:padding="@dimen/padding_large"
+			android:textColor="@color/secondary_text"
+			android:textSize="@dimen/_11ssp"
+			android:visibility="gone" />
+
+		<androidx.recyclerview.widget.RecyclerView
+			android:id="@+id/mods_list"
+			android:layout_width="match_parent"
+			android:layout_height="0dp"
+			android:layout_weight="1"
+			android:layout_marginTop="@dimen/padding_moderate" />
+	</LinearLayout>
+</FrameLayout>

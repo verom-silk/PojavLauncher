@@ -33,7 +33,7 @@
 			android:id="@+id/version_type"
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
-			android:textColor="@color/accent_light"
+			android:textColor="?attr/venomAccentLight"
 			android:textSize="@dimen/_10ssp" />
 	</LinearLayout>
 

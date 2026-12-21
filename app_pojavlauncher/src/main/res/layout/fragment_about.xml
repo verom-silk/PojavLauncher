@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent">
+
+	<net.kdt.pojavlaunch.customui.SpaceBackgroundView
+		android:layout_width="match_parent"
+		android:layout_height="match_parent" />
+
+	<ScrollView
+		android:layout_width="match_parent"
+		android:layout_height="match_parent"
+		android:fillViewport="true">
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="vertical"
+			android:gravity="center_horizontal"
+			android:padding="@dimen/padding_heavy">
+
+			<ImageView
+				android:layout_width="@dimen/_90sdp"
+				android:layout_height="@dimen/_90sdp"
+				android:layout_marginTop="@dimen/padding_heavy"
+				android:src="@drawable/ic_venom_logo"
+				android:contentDescription="@null" />
+
+			<TextView
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="@dimen/padding_large"
+				android:text="Venom Launcher"
+				android:textColor="@color/primary_text"
+				android:textSize="@dimen/_20ssp"
+				android:textStyle="bold" />
+
+			<TextView
+				android:id="@+id/about_version"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:textColor="?attr/venomAccentLight"
+				android:textSize="@dimen/_11ssp" />
+
+			<TextView
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="@dimen/padding_moderate"
+				android:text="Play. Mod. Dominate."
+				android:textColor="@color/secondary_text"
+				android:textSize="@dimen/_12ssp" />
+
+			<Button
+				android:id="@+id/about_github"
+				android:layout_width="match_parent"
+				android:layout_height="@dimen/_44sdp"
+				android:layout_marginTop="@dimen/_24sdp"
+				android:background="@drawable/bg_play_button"
+				android:text="Source code on GitHub"
+				android:textAllCaps="false"
+				android:textColor="@color/primary_text"
+				android:textSize="@dimen/_12ssp"
+				android:textStyle="bold" />
+
+			<Button
+				android:id="@+id/about_upstream"
+				android:layout_width="match_parent"
+				android:layout_height="@dimen/_44sdp"
+				android:layout_marginTop="@dimen/padding_large"
+				android:background="@drawable/bg_pill_off"
+				android:text="Based on PojavLauncher"
+				android:textAllCaps="false"
+				android:textColor="@color/primary_text"
+				android:textSize="@dimen/_12ssp" />
+
+			<TextView
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="@dimen/_24sdp"
+				android:text="Made by VenomSilk"
+				android:textColor="@color/primary_text"
+				android:textSize="@dimen/_11ssp" />
+
+			<TextView
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="@dimen/padding_moderate"
+				android:gravity="center"
+				android:text="Built on PojavLauncher by the PojavLauncher Team, licensed under LGPL-3.0. Minecraft is a trademark of Mojang Studios. This launcher is not affiliated with Mojang or Microsoft."
+				android:textColor="@color/secondary_text"
+				android:textSize="@dimen/_9ssp" />
+		</LinearLayout>
+	</ScrollView>
+</FrameLayout>

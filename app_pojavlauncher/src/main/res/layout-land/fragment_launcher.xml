@@ -54,7 +54,7 @@
 					android:layout_width="wrap_content"
 					android:layout_height="wrap_content"
 					android:text="VENOM LAUNCHER"
-					android:textColor="@color/accent_light"
+					android:textColor="?attr/venomAccentLight"
 					android:textSize="@dimen/_9ssp"
 					android:textStyle="bold"
 					android:letterSpacing="0.2" />
@@ -298,6 +298,18 @@
 				style="@style/LauncherQuickAction"
 				android:drawableTop="@drawable/ic_folder"
 				android:text="@string/mcl_button_open_directory" />
+
+			<Button
+				android:id="@+id/themes_button"
+				style="@style/LauncherQuickAction"
+				android:drawableTop="@drawable/ic_tile_theme"
+				android:text="Themes" />
+
+			<Button
+				android:id="@+id/about_button"
+				style="@style/LauncherQuickAction"
+				android:drawableTop="@drawable/ic_tile_info"
+				android:text="About" />
 		</LinearLayout>
 	</HorizontalScrollView>
 			</LinearLayout>
