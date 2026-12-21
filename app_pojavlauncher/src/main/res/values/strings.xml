@@ -447,4 +447,7 @@
     <string name="profile_status_online">Online</string>
     <!-- Put your deployed friends server address here, e.g. https://friends.mylauncher.com -->
     <string name="friends_server_url" translatable="false">https://friends.example.com</string>
+    <string name="modpacks_title">Modpacks</string>
+    <string name="modpacks_subtitle">Browse and install from Modrinth and CurseForge</string>
+    <string name="selected_version_label">SELECTED VERSION</string>
 </resources>

@@ -43,16 +43,21 @@
             android:value="ratio_float" />
 
         <activity
-            android:name=".TestStorageActivity"
+            android:name=".SplashActivity"
             android:exported="true"
             android:label="@string/app_short_name"
-            android:launchMode="singleTop">
+            android:theme="@style/AppTheme">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".TestStorageActivity"
+            android:exported="true"
+            android:label="@string/app_short_name"
+            android:launchMode="singleTop" />
         <activity
             android:name=".LauncherActivity"
             android:label="@string/app_short_name"

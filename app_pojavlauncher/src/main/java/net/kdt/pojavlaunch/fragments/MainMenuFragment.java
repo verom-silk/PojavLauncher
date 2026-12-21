@@ -27,11 +27,13 @@ import androidx.fragment.app.Fragment;
 import com.kdt.mcgui.mcVersionSpinner;
 
 import net.kdt.pojavlaunch.CustomControlsActivity;
+import net.kdt.pojavlaunch.LauncherActivity;
 import net.kdt.pojavlaunch.PojavProfile;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.extra.ExtraConstants;
 import net.kdt.pojavlaunch.extra.ExtraCore;
+import net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceFragment;
 import net.kdt.pojavlaunch.friends.FriendsClient;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 import net.kdt.pojavlaunch.progresskeeper.ProgressKeeper;
@@ -105,6 +107,16 @@ public class MainMenuFragment extends Fragment {
         view.findViewById(R.id.friends_add_button).setOnClickListener(v -> showAddFriendDialog());
         mFriendsClient = new FriendsClient(getString(R.string.friends_server_url));
 
+        view.findViewById(R.id.modpacks_card).setOnClickListener(v -> openOnlineFeature(SearchModFragment.class, SearchModFragment.TAG));
+        view.findViewById(R.id.tile_versions).setOnClickListener(v ->
+                Tools.swapFragment(requireActivity(), ProfileTypeSelectFragment.class, ProfileTypeSelectFragment.TAG, null));
+        view.findViewById(R.id.tile_mods).setOnClickListener(v -> openOnlineFeature(SearchModFragment.class, SearchModFragment.TAG));
+        view.findViewById(R.id.tile_settings).setOnClickListener(v ->
+                Tools.swapFragment(requireActivity(), LauncherPreferenceFragment.class, LauncherActivity.SETTING_FRAGMENT_TAG, null));
+        final View moreStrip = view.findViewById(R.id.more_strip);
+        view.findViewById(R.id.tile_more).setOnClickListener(v ->
+                moreStrip.setVisibility(moreStrip.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE));
+
         mNewsButton.setOnClickListener(v -> Tools.openURL(requireActivity(), Tools.URL_HOME));
         mDiscordButton.setOnClickListener(v -> Tools.openURL(requireActivity(), getString(R.string.discord_invite)));
         mCustomControlButton.setOnClickListener(v -> startActivity(new Intent(requireContext(), CustomControlsActivity.class)));
@@ -165,6 +177,14 @@ public class MainMenuFragment extends Fragment {
         super.onDestroyView();
         mHandler.removeCallbacks(mTick);
         if (mFriendsClient != null) mFriendsClient.shutdown();
+    }
+
+    private void openOnlineFeature(Class<? extends androidx.fragment.app.Fragment> fragment, String tag) {
+        if (Tools.isLocalProfile(requireContext()) || Tools.isDemoProfile(requireContext())) {
+            Toast.makeText(requireContext(), R.string.toast_not_available_demo, Toast.LENGTH_LONG).show();
+        } else {
+            Tools.swapFragment(requireActivity(), fragment, tag, null);
+        }
     }
 
     // ---------------------------------------------------------------- profile
