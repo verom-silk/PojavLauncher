@@ -109,7 +109,7 @@ public class MainMenuFragment extends Fragment {
 
         view.findViewById(R.id.modpacks_card).setOnClickListener(v -> openOnlineFeature(SearchModFragment.class, SearchModFragment.TAG));
         view.findViewById(R.id.tile_versions).setOnClickListener(v ->
-                Tools.swapFragment(requireActivity(), ProfileTypeSelectFragment.class, ProfileTypeSelectFragment.TAG, null));
+                Tools.swapFragment(requireActivity(), VersionsFragment.class, VersionsFragment.TAG, null));
         view.findViewById(R.id.tile_mods).setOnClickListener(v -> openOnlineFeature(SearchModFragment.class, SearchModFragment.TAG));
         view.findViewById(R.id.tile_settings).setOnClickListener(v ->
                 Tools.swapFragment(requireActivity(), LauncherPreferenceFragment.class, LauncherActivity.SETTING_FRAGMENT_TAG, null));

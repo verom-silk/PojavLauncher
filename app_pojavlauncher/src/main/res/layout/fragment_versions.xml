@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent">
+
+	<net.kdt.pojavlaunch.customui.SpaceBackgroundView
+		android:layout_width="match_parent"
+		android:layout_height="match_parent" />
+
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="match_parent"
+		android:orientation="vertical"
+		android:padding="@dimen/padding_heavy">
+
+		<TextView
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:text="Versions"
+			android:textColor="@color/primary_text"
+			android:textSize="@dimen/_20ssp"
+			android:textStyle="bold" />
+
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="@dimen/padding_large"
+			android:orientation="horizontal">
+			<TextView
+				android:id="@+id/tab_official"
+				android:layout_width="0dp"
+				android:layout_height="@dimen/_30sdp"
+				android:layout_weight="1"
+				android:layout_marginStart="0dp"
+				android:gravity="center"
+				android:text="Official"
+				android:textColor="@color/primary_text"
+				android:textSize="@dimen/_10ssp"
+				android:textStyle="bold"
+				android:clickable="true"
+				android:focusable="true" />
+			<TextView
+				android:id="@+id/tab_forge"
+				android:layout_width="0dp"
+				android:layout_height="@dimen/_30sdp"
+				android:layout_weight="1"
+				android:layout_marginStart="@dimen/padding_medium"
+				android:gravity="center"
+				android:text="Forge"
+				android:textColor="@color/primary_text"
+				android:textSize="@dimen/_10ssp"
+				android:textStyle="bold"
+				android:clickable="true"
+				android:focusable="true" />
+			<TextView
+				android:id="@+id/tab_fabric"
+				android:layout_width="0dp"
+				android:layout_height="@dimen/_30sdp"
+				android:layout_weight="1"
+				android:layout_marginStart="@dimen/padding_medium"
+				android:gravity="center"
+				android:text="Fabric"
+				android:textColor="@color/primary_text"
+				android:textSize="@dimen/_10ssp"
+				android:textStyle="bold"
+				android:clickable="true"
+				android:focusable="true" />
+			<TextView
+				android:id="@+id/tab_optifine"
+				android:layout_width="0dp"
+				android:layout_height="@dimen/_30sdp"
+				android:layout_weight="1"
+				android:layout_marginStart="@dimen/padding_medium"
+				android:gravity="center"
+				android:text="OptiFine"
+				android:textColor="@color/primary_text"
+				android:textSize="@dimen/_10ssp"
+				android:textStyle="bold"
+				android:clickable="true"
+				android:focusable="true" />
+		</LinearLayout>
+
+		<LinearLayout
+			android:id="@+id/official_group"
+			android:layout_width="match_parent"
+			android:layout_height="0dp"
+			android:layout_weight="1"
+			android:layout_marginTop="@dimen/padding_large"
+			android:orientation="vertical">
+
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:orientation="horizontal">
+			<TextView
+				android:id="@+id/chip_release"
+				android:layout_width="0dp"
+				android:layout_height="@dimen/_30sdp"
+				android:layout_weight="1"
+				android:layout_marginStart="0dp"
+				android:gravity="center"
+				android:text="Release"
+				android:textColor="@color/primary_text"
+				android:textSize="@dimen/_10ssp"
+				android:textStyle="bold"
+				android:clickable="true"
+				android:focusable="true" />
+			<TextView
+				android:id="@+id/chip_snapshot"
+				android:layout_width="0dp"
+				android:layout_height="@dimen/_30sdp"
+				android:layout_weight="1"
+				android:layout_marginStart="@dimen/padding_medium"
+				android:gravity="center"
+				android:text="Snapshot"
+				android:textColor="@color/primary_text"
+				android:textSize="@dimen/_10ssp"
+				android:textStyle="bold"
+				android:clickable="true"
+				android:focusable="true" />
+			<TextView
+				android:id="@+id/chip_old"
+				android:layout_width="0dp"
+				android:layout_height="@dimen/_30sdp"
+				android:layout_weight="1"
+				android:layout_marginStart="@dimen/padding_medium"
+				android:gravity="center"
+				android:text="Old"
+				android:textColor="@color/primary_text"
+				android:textSize="@dimen/_10ssp"
+				android:textStyle="bold"
+				android:clickable="true"
+				android:focusable="true" />
+			<TextView
+				android:id="@+id/chip_installed"
+				android:layout_width="0dp"
+				android:layout_height="@dimen/_30sdp"
+				android:layout_weight="1"
+				android:layout_marginStart="@dimen/padding_medium"
+				android:gravity="center"
+				android:text="Installed"
+				android:textColor="@color/primary_text"
+				android:textSize="@dimen/_10ssp"
+				android:textStyle="bold"
+				android:clickable="true"
+				android:focusable="true" />
+			</LinearLayout>
+
+			<EditText
+				android:id="@+id/version_search"
+				android:layout_width="match_parent"
+				android:layout_height="@dimen/_36sdp"
+				android:layout_marginTop="@dimen/padding_moderate"
+				android:background="@drawable/bg_version_pill"
+				android:hint="Search version"
+				android:inputType="text"
+				android:singleLine="true"
+				android:paddingHorizontal="@dimen/padding_heavy"
+				android:textColor="@color/primary_text"
+				android:textColorHint="@color/secondary_text"
+				android:textSize="@dimen/_11ssp" />
+
+			<TextView
+				android:id="@+id/versions_empty"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:padding="@dimen/padding_large"
+				android:textColor="@color/secondary_text"
+				android:textSize="@dimen/_11ssp"
+				android:visibility="gone" />
+
+			<androidx.recyclerview.widget.RecyclerView
+				android:id="@+id/versions_list"
+				android:layout_width="match_parent"
+				android:layout_height="0dp"
+				android:layout_weight="1"
+				android:layout_marginTop="@dimen/padding_moderate" />
+		</LinearLayout>
+
+		<LinearLayout
+			android:id="@+id/installer_group"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="@dimen/padding_large"
+			android:orientation="vertical"
+			android:padding="@dimen/padding_heavy"
+			android:visibility="gone"
+			android:background="@drawable/bg_glass_panel">
+
+			<TextView
+				android:id="@+id/installer_title"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:textColor="@color/primary_text"
+				android:textSize="@dimen/_16ssp"
+				android:textStyle="bold" />
+
+			<TextView
+				android:id="@+id/installer_desc"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="@dimen/padding_moderate"
+				android:textColor="@color/secondary_text"
+				android:textSize="@dimen/_11ssp" />
+
+			<Button
+				android:id="@+id/installer_button"
+				android:layout_width="match_parent"
+				android:layout_height="@dimen/_44sdp"
+				android:layout_marginTop="@dimen/padding_heavy"
+				android:background="@drawable/bg_play_button"
+				android:textAllCaps="false"
+				android:textColor="@color/primary_text"
+				android:textSize="@dimen/_12ssp"
+				android:textStyle="bold" />
+		</LinearLayout>
+	</LinearLayout>
+</FrameLayout>
