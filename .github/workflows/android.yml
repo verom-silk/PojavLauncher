@@ -10,6 +10,9 @@ on:
       - 'l10n_v3_openjdk2'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-22.04
@@ -116,3 +119,10 @@ jobs:
           name: app-debug-noruntime
           path: out/app-debug-noruntime.*
 
+      - name: Publish APK as a release (direct download, no zip)
+        if: github.ref_name == 'main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest -y --cleanup-tag || true
+          gh release create latest out/app-debug.apk --title "Latest build" --notes "Debug build of commit ${{ github.sha }}" --target ${{ github.sha }}
