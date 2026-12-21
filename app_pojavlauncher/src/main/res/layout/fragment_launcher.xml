@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Portrait layout: profile card, quick actions, friends, version + play -->
 <androidx.constraintlayout.widget.ConstraintLayout
 	xmlns:android="http://schemas.android.com/apk/res/android"
 	xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -6,7 +7,6 @@
 	android:layout_width="match_parent"
 	android:layout_height="match_parent">
 
-	<!-- Space background -->
 	<net.kdt.pojavlaunch.customui.SpaceBackgroundView
 		android:id="@+id/space_background"
 		android:layout_width="0dp"
@@ -16,33 +16,25 @@
 		app:layout_constraintStart_toStartOf="parent"
 		app:layout_constraintEnd_toEndOf="parent" />
 
-	<androidx.constraintlayout.widget.Guideline
-		android:id="@+id/left_column_guideline"
-		android:layout_width="0dp"
-		android:layout_height="0dp"
-		android:orientation="vertical"
-		app:layout_constraintGuide_percent="0.46" />
-
-	<!-- LEFT: profile card (skin + username) -->
+	<!-- Profile card: skin + username -->
 	<LinearLayout
 		android:id="@+id/profile_card"
 		android:layout_width="0dp"
 		android:layout_height="wrap_content"
-		android:layout_marginStart="@dimen/padding_large"
-		android:layout_marginTop="@dimen/padding_medium"
-		android:layout_marginEnd="@dimen/padding_moderate"
+		android:layout_marginHorizontal="@dimen/padding_heavy"
+		android:layout_marginTop="@dimen/padding_heavy"
 		android:orientation="horizontal"
 		android:gravity="center_vertical"
-		android:padding="@dimen/padding_moderate"
+		android:padding="@dimen/padding_heavy"
 		android:background="@drawable/bg_glass_panel"
 		app:layout_constraintTop_toTopOf="parent"
 		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintEnd_toStartOf="@id/left_column_guideline">
+		app:layout_constraintEnd_toEndOf="parent">
 
 		<ImageView
 			android:id="@+id/profile_skin"
 			android:layout_width="@dimen/_44sdp"
-			android:layout_height="@dimen/_70sdp"
+			android:layout_height="@dimen/_74sdp"
 			android:scaleType="fitCenter"
 			android:contentDescription="@null" />
 
@@ -50,7 +42,7 @@
 			android:layout_width="0dp"
 			android:layout_height="wrap_content"
 			android:layout_weight="1"
-			android:layout_marginStart="@dimen/padding_heavy"
+			android:layout_marginStart="@dimen/padding_large"
 			android:orientation="vertical">
 
 			<TextView
@@ -58,35 +50,96 @@
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
 				android:textColor="@color/primary_text"
-				android:textSize="@dimen/_16sdp"
+				android:textSize="@dimen/_18ssp"
 				android:textStyle="bold"
-				android:singleLine="true" />
+				android:singleLine="true"
+				android:ellipsize="end" />
 
 			<TextView
 				android:id="@+id/profile_status"
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
+				android:layout_marginTop="@dimen/padding_small"
+				android:drawableStart="@drawable/bg_dot_online"
+				android:drawablePadding="@dimen/padding_moderate"
+				android:gravity="center_vertical"
 				android:textColor="@color/secondary_text"
-				android:textSize="@dimen/_10sdp" />
+				android:textSize="@dimen/_11ssp" />
 		</LinearLayout>
 	</LinearLayout>
 
-	<!-- LEFT: friends panel -->
+	<!-- Quick actions -->
+	<HorizontalScrollView
+		android:id="@+id/quick_actions"
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:layout_marginHorizontal="@dimen/padding_heavy"
+		android:layout_marginTop="@dimen/padding_moderate"
+		android:scrollbars="none"
+		android:background="@drawable/bg_glass_panel"
+		app:layout_constraintTop_toBottomOf="@id/profile_card"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintEnd_toEndOf="parent">
+
+		<LinearLayout
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:orientation="horizontal"
+			android:paddingHorizontal="@dimen/padding_medium"
+			android:paddingVertical="@dimen/padding_medium">
+
+			<Button
+				android:id="@+id/news_button"
+				style="@style/LauncherQuickAction"
+				android:drawableTop="@drawable/ic_menu_news"
+				android:text="@string/mcl_tab_wiki" />
+
+			<Button
+				android:id="@+id/discord_button"
+				style="@style/LauncherQuickAction"
+				android:drawableTop="@drawable/ic_discord"
+				android:text="@string/mcl_button_discord" />
+
+			<Button
+				android:id="@+id/custom_control_button"
+				style="@style/LauncherQuickAction"
+				android:drawableTop="@drawable/ic_menu_custom_controls"
+				android:text="@string/mcl_option_customcontrol" />
+
+			<Button
+				android:id="@+id/install_jar_button"
+				style="@style/LauncherQuickAction"
+				android:drawableTop="@drawable/ic_menu_install_jar"
+				android:text="@string/main_install_jar_file" />
+
+			<Button
+				android:id="@+id/share_logs_button"
+				style="@style/LauncherQuickAction"
+				android:drawableTop="@android:drawable/ic_menu_share"
+				android:text="@string/main_share_logs" />
+
+			<Button
+				android:id="@+id/open_files_button"
+				style="@style/LauncherQuickAction"
+				android:drawableTop="@drawable/ic_folder"
+				android:text="@string/mcl_button_open_directory" />
+		</LinearLayout>
+	</HorizontalScrollView>
+
+	<!-- Friends -->
 	<LinearLayout
 		android:id="@+id/friends_panel"
 		android:layout_width="0dp"
 		android:layout_height="0dp"
-		android:layout_marginStart="@dimen/padding_large"
-		android:layout_marginTop="@dimen/padding_moderate"
-		android:layout_marginEnd="@dimen/padding_moderate"
-		android:layout_marginBottom="@dimen/padding_moderate"
+		android:layout_marginHorizontal="@dimen/padding_heavy"
+		android:layout_marginVertical="@dimen/padding_moderate"
 		android:orientation="vertical"
-		android:padding="@dimen/padding_moderate"
+		android:padding="@dimen/padding_heavy"
 		android:background="@drawable/bg_glass_panel"
-		app:layout_constraintTop_toBottomOf="@id/profile_card"
-		app:layout_constraintBottom_toTopOf="@id/mc_version_spinner"
+		app:layout_constraintTop_toBottomOf="@id/quick_actions"
+		app:layout_constraintBottom_toTopOf="@id/bottom_bar"
 		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintEnd_toStartOf="@id/left_column_guideline">
+		app:layout_constraintEnd_toEndOf="parent">
 
 		<LinearLayout
 			android:layout_width="match_parent"
@@ -101,19 +154,25 @@
 				android:layout_weight="1"
 				android:text="@string/friends_title"
 				android:textColor="@color/primary_text"
-				android:textSize="@dimen/_12sdp"
+				android:textSize="@dimen/_14ssp"
 				android:textStyle="bold" />
 
 			<ImageButton
 				android:id="@+id/friends_add_button"
-				android:layout_width="@dimen/_28sdp"
-				android:layout_height="@dimen/_28sdp"
+				android:layout_width="@dimen/_32sdp"
+				android:layout_height="@dimen/_32sdp"
 				android:background="?attr/selectableItemBackgroundBorderless"
 				android:src="@drawable/ic_add"
 				android:scaleType="fitCenter"
-				android:padding="@dimen/padding_medium"
+				android:padding="@dimen/padding_moderate"
 				android:contentDescription="@string/friends_add" />
 		</LinearLayout>
+
+		<View
+			android:layout_width="match_parent"
+			android:layout_height="1dp"
+			android:layout_marginVertical="@dimen/padding_moderate"
+			android:background="#33FFFFFF" />
 
 		<TextView
 			android:id="@+id/friends_message"
@@ -121,7 +180,7 @@
 			android:layout_height="wrap_content"
 			android:paddingVertical="@dimen/padding_medium"
 			android:textColor="@color/secondary_text"
-			android:textSize="@dimen/_10sdp"
+			android:textSize="@dimen/_11ssp"
 			android:visibility="gone" />
 
 		<ScrollView
@@ -136,123 +195,52 @@
 		</ScrollView>
 	</LinearLayout>
 
-	<!-- LEFT BOTTOM: version selector + play -->
-	<com.kdt.mcgui.mcVersionSpinner
-		android:id="@+id/mc_version_spinner"
+	<!-- Bottom bar: version selector + play -->
+	<LinearLayout
+		android:id="@+id/bottom_bar"
 		android:layout_width="0dp"
-		android:layout_height="@dimen/_52sdp"
-		android:layout_marginStart="@dimen/padding_medium"
-		android:background="@android:color/transparent"
-		android:drawableEnd="@drawable/spinner_arrow"
-
-		app:drawableEndSize="@dimen/padding_heavy"
-		app:drawableStartIntegerScaling="true"
-		app:drawableStartSize="@dimen/_36sdp"
-		app:drawableEndPadding="@dimen/_1sdp"
-
-		app:layout_constraintBottom_toTopOf="@id/play_button"
-		app:layout_constraintEnd_toStartOf="@+id/edit_profile_button"
-		app:layout_constraintStart_toStartOf="parent" />
-
-	<ImageButton
-		android:id="@+id/edit_profile_button"
-		android:layout_width="@dimen/_52sdp"
-		android:layout_height="@dimen/_52sdp"
-		android:background="?android:attr/selectableItemBackground"
-		android:src="@drawable/ic_edit_profile"
-		app:layout_constraintBottom_toBottomOf="@+id/mc_version_spinner"
-		app:layout_constraintEnd_toEndOf="@id/left_column_guideline"
-		app:layout_constraintTop_toTopOf="@+id/mc_version_spinner" />
-
-	<com.kdt.mcgui.MineButton
-		android:id="@+id/play_button"
-		android:layout_width="0dp"
-		android:layout_height="@dimen/_62sdp"
-		android:layout_marginStart="@dimen/padding_large"
-		android:layout_marginEnd="@dimen/padding_moderate"
-		android:layout_marginBottom="@dimen/_15sdp"
-		android:textAllCaps="true"
-		android:text="@string/main_play"
+		android:layout_height="wrap_content"
+		android:layout_marginHorizontal="@dimen/padding_heavy"
+		android:layout_marginBottom="@dimen/padding_heavy"
+		android:orientation="vertical"
+		android:padding="@dimen/padding_moderate"
+		android:background="@drawable/bg_glass_panel"
 		app:layout_constraintBottom_toBottomOf="parent"
 		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintEnd_toEndOf="@id/left_column_guideline" />
-
-	<!-- RIGHT: the old menu buttons, floating over space -->
-	<ScrollView
-		android:layout_width="0dp"
-		android:layout_height="0dp"
-		app:layout_constraintTop_toTopOf="parent"
-		app:layout_constraintBottom_toBottomOf="parent"
-		app:layout_constraintStart_toEndOf="@id/left_column_guideline"
 		app:layout_constraintEnd_toEndOf="parent">
-		<androidx.constraintlayout.widget.ConstraintLayout
+
+		<LinearLayout
 			android:layout_width="match_parent"
-			android:layout_height="wrap_content">
-			<androidx.constraintlayout.widget.Guideline
-				android:id="@+id/center_guideline"
+			android:layout_height="wrap_content"
+			android:orientation="horizontal"
+			android:gravity="center_vertical">
+
+			<com.kdt.mcgui.mcVersionSpinner
+				android:id="@+id/mc_version_spinner"
 				android:layout_width="0dp"
-				android:layout_height="0dp"
-				android:orientation="vertical"
-				app:layout_constraintGuide_percent="0.5"/>
-			<com.kdt.mcgui.LauncherMenuButton
-				android:id="@+id/news_button"
-				style="@style/LauncherMenuButton.Universal"
-				android:layout_width="0dp"
-				android:text="@string/mcl_tab_wiki"
-				android:drawableStart="@drawable/ic_menu_news"
-				app:layout_constraintTop_toTopOf="parent"
-				app:layout_constraintStart_toStartOf="parent"
-				app:layout_constraintEnd_toStartOf="@id/social_divider" />
-			<View
-				android:id="@+id/social_divider"
-				style="@style/LauncherFragment_Divider"
-				android:layout_marginVertical="@dimen/padding_large"
-				app:layout_constraintTop_toTopOf="parent"
-				app:layout_constraintStart_toStartOf="@id/center_guideline"
-				app:layout_constraintEnd_toEndOf="@id/center_guideline"
-				app:layout_constraintBottom_toBottomOf="@id/news_button"/>
-			<com.kdt.mcgui.LauncherMenuButton
-				android:id="@+id/discord_button"
-				style="@style/LauncherMenuButton.Universal"
-				android:layout_width="0dp"
-				android:text="@string/mcl_button_discord"
-				android:drawableStart="@drawable/ic_discord"
-				app:layout_constraintTop_toTopOf="parent"
-				app:layout_constraintStart_toEndOf="@id/social_divider"
-				app:layout_constraintEnd_toEndOf="parent"/>
+				android:layout_height="@dimen/_52sdp"
+				android:layout_weight="1"
+				android:background="@android:color/transparent"
+				android:drawableEnd="@drawable/spinner_arrow"
+				app:drawableEndSize="@dimen/padding_heavy"
+				app:drawableStartIntegerScaling="true"
+				app:drawableStartSize="@dimen/_36sdp"
+				app:drawableEndPadding="@dimen/_1sdp" />
 
-			<com.kdt.mcgui.LauncherMenuButton
-				android:id="@+id/custom_control_button"
-				style="@style/LauncherMenuButton.Universal"
-				android:layout_width="match_parent"
-				android:drawableStart="@drawable/ic_menu_custom_controls"
-				android:text="@string/mcl_option_customcontrol"
-				app:layout_constraintTop_toBottomOf="@id/news_button" />
+			<ImageButton
+				android:id="@+id/edit_profile_button"
+				android:layout_width="@dimen/_52sdp"
+				android:layout_height="@dimen/_52sdp"
+				android:background="?android:attr/selectableItemBackground"
+				android:src="@drawable/ic_edit_profile" />
+		</LinearLayout>
 
-			<com.kdt.mcgui.LauncherMenuButton
-				android:id="@+id/install_jar_button"
-				style="@style/LauncherMenuButton.Universal"
-				android:layout_width="match_parent"
-				android:drawableStart="@drawable/ic_menu_install_jar"
-				android:text="@string/main_install_jar_file"
-				app:layout_constraintTop_toBottomOf="@id/custom_control_button" />
-
-			<com.kdt.mcgui.LauncherMenuButton
-				android:id="@+id/share_logs_button"
-				style="@style/LauncherMenuButton.Universal"
-				android:layout_width="match_parent"
-				android:drawableStart="@android:drawable/ic_menu_share"
-				android:text="@string/main_share_logs"
-				app:layout_constraintTop_toBottomOf="@id/install_jar_button" />
-
-			<com.kdt.mcgui.LauncherMenuButton
-				android:id="@+id/open_files_button"
-				style="@style/LauncherMenuButton.Universal"
-				android:layout_width="match_parent"
-				android:drawableStart="@drawable/ic_folder"
-				android:text="@string/mcl_button_open_directory"
-				app:layout_constraintTop_toBottomOf="@id/share_logs_button" />
-		</androidx.constraintlayout.widget.ConstraintLayout>
-	</ScrollView>
-
+		<com.kdt.mcgui.MineButton
+			android:id="@+id/play_button"
+			android:layout_width="match_parent"
+			android:layout_height="@dimen/_56sdp"
+			android:layout_marginTop="@dimen/padding_medium"
+			android:textAllCaps="true"
+			android:text="@string/main_play" />
+	</LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>
