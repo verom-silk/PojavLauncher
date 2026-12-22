@@ -80,7 +80,8 @@ public class NewJREUtil {
         String profileRuntime = Tools.getSelectedRuntime(minecraftProfile);
         Runtime runtime = MultiRTUtils.read(profileRuntime);
         // Partly trust the user with his own selection, if the game can even try to run in this case
-        if (runtime.javaVersion >= gameRequiredVersion) {
+        // Java 24+ removed classes the launcher's AWT layer needs, so never trust a Java 25+ runtime for older games
+        if (runtime.javaVersion >= gameRequiredVersion && (runtime.javaVersion <= 21 || gameRequiredVersion > 21)) {
             // Check whether the selection is an internal runtime
             InternalRuntime internalRuntime = getInternalRuntime(runtime);
             // If it is, check if updates are available from the APK file
@@ -143,8 +144,7 @@ public class NewJREUtil {
 
     private enum InternalRuntime {
         JRE_17(17, "Internal-17", "components/jre-new"),
-        JRE_21(21, "Internal-21", "components/jre-21"),
-        JRE_25(25, "Internal-25", "components/jre-25");
+        JRE_21(21, "Internal-21", "components/jre-21");
         public final int majorVersion;
         public final String name;
         public final String path;
