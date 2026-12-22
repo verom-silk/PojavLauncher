@@ -112,8 +112,10 @@ public class MainMenuFragment extends Fragment {
         view.findViewById(R.id.tile_versions).setOnClickListener(v ->
                 Tools.swapFragment(requireActivity(), VersionsFragment.class, VersionsFragment.TAG, null));
         view.findViewById(R.id.tile_mods).setOnClickListener(v -> openOnlineFeature(ModsFragment.class, ModsFragment.TAG));
-        view.findViewById(R.id.tile_settings).setOnClickListener(v ->
-                Tools.swapFragment(requireActivity(), LauncherPreferenceFragment.class, LauncherActivity.SETTING_FRAGMENT_TAG, null));
+        view.findViewById(R.id.tile_skins).setOnClickListener(v ->
+                Tools.swapFragment(requireActivity(), SkinsFragment.class, SkinsFragment.TAG, null));
+        view.findViewById(R.id.packs_card).setOnClickListener(v ->
+                Tools.swapFragment(requireActivity(), PacksFragment.class, PacksFragment.TAG, null));
         view.findViewById(R.id.themes_button).setOnClickListener(v ->
                 Tools.swapFragment(requireActivity(), ThemesFragment.class, ThemesFragment.TAG, null));
         view.findViewById(R.id.about_button).setOnClickListener(v ->
@@ -134,7 +136,7 @@ public class MainMenuFragment extends Fragment {
 
         mPlayButton.setOnClickListener(v -> ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true));
 
-        for (int id : new int[]{R.id.tile_versions, R.id.tile_mods, R.id.tile_settings, R.id.tile_more,
+        for (int id : new int[]{R.id.tile_versions, R.id.tile_mods, R.id.tile_skins, R.id.tile_more, R.id.packs_card,
                 R.id.modpacks_card, R.id.themes_button, R.id.about_button, R.id.news_button, R.id.discord_button,
                 R.id.custom_control_button, R.id.install_jar_button, R.id.share_logs_button, R.id.open_files_button,
                 R.id.play_button, R.id.friends_add_button}) {
@@ -142,7 +144,7 @@ public class MainMenuFragment extends Fragment {
         }
         net.kdt.pojavlaunch.customui.Motion.entrance(view.findViewById(R.id.hero_card),
                 view.findViewById(R.id.tiles_row), view.findViewById(R.id.modpacks_card),
-                view.findViewById(R.id.friends_panel));
+                view.findViewById(R.id.packs_card), view.findViewById(R.id.friends_panel));
         mPlayPulse = net.kdt.pojavlaunch.customui.Motion.breathe(mPlayButton, 0.025f);
 
         mShareLogsButton.setOnClickListener((v) -> shareLog(requireContext()));

@@ -191,7 +191,7 @@
 				android:textSize="@dimen/_10ssp" />
 		</LinearLayout>
 		<LinearLayout
-			android:id="@+id/tile_settings"
+			android:id="@+id/tile_skins"
 			android:layout_width="0dp"
 			android:layout_height="@dimen/_56sdp"
 			android:layout_weight="1"
@@ -204,13 +204,13 @@
 			<ImageView
 				android:layout_width="@dimen/_22sdp"
 				android:layout_height="@dimen/_22sdp"
-				android:src="@drawable/ic_tile_settings"
+				android:src="@drawable/ic_tile_skins"
 				android:contentDescription="@null" />
 			<TextView
 				android:layout_width="wrap_content"
 				android:layout_height="wrap_content"
 				android:layout_marginTop="@dimen/padding_small"
-				android:text="Settings"
+				android:text="Skins"
 				android:textColor="@color/primary_text"
 				android:textSize="@dimen/_10ssp" />
 		</LinearLayout>
@@ -354,12 +354,63 @@
 	</LinearLayout>
 
 	<LinearLayout
+		android:id="@+id/packs_card"
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:layout_marginHorizontal="@dimen/padding_heavy"
+		android:layout_marginTop="@dimen/padding_moderate"
+		app:layout_constraintTop_toBottomOf="@id/modpacks_card"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintEnd_toEndOf="parent"
+		android:orientation="horizontal"
+		android:gravity="center_vertical"
+		android:padding="@dimen/padding_large"
+		android:clickable="true"
+		android:focusable="true"
+		android:background="@drawable/bg_modpack_banner">
+
+		<ImageView
+			android:layout_width="@dimen/_24sdp"
+			android:layout_height="@dimen/_24sdp"
+			android:src="@drawable/ic_tile_mods"
+			android:contentDescription="@null" />
+
+		<LinearLayout
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="1"
+			android:layout_marginStart="@dimen/padding_large"
+			android:orientation="vertical">
+			<TextView
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:text=""Pack Studio""
+				android:textColor="@color/primary_text"
+				android:textSize="@dimen/_13ssp"
+				android:textStyle="bold" />
+			<TextView
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:text=""Build your own modpack and share it with a code""
+				android:textColor="#E6FFFFFF"
+				android:textSize="@dimen/_9ssp" />
+		</LinearLayout>
+
+		<ImageView
+			android:layout_width="@dimen/_18sdp"
+			android:layout_height="@dimen/_18sdp"
+			android:rotation="180"
+			android:src="@drawable/ic_arrow_back_white"
+			android:contentDescription="@null" />
+	</LinearLayout>
+
+	<LinearLayout
 		android:id="@+id/friends_panel"
 		android:layout_width="0dp"
 		android:layout_height="0dp"
 		android:layout_marginHorizontal="@dimen/padding_heavy"
 		android:layout_marginVertical="@dimen/padding_moderate"
-		app:layout_constraintTop_toBottomOf="@id/modpacks_card"
+		app:layout_constraintTop_toBottomOf="@id/packs_card"
 		app:layout_constraintBottom_toBottomOf="parent"
 		app:layout_constraintStart_toStartOf="parent"
 		app:layout_constraintEnd_toEndOf="parent"
