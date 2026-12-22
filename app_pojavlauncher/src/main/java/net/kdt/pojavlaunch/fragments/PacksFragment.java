@@ -216,7 +216,7 @@ public class PacksFragment extends Fragment {
         JMinecraftVersionList t = (JMinecraftVersionList) ExtraCore.getValue(ExtraConstants.RELEASE_TABLE);
         if (t != null && t.versions != null) {
             for (JMinecraftVersionList.Version v : t.versions) {
-                if (v != null && v.id != null && "release".equals(v.type)) out.add(v.id);
+                if (v != null && v.id != null && "release".equals(v.type) && Pack.isRunnable(v.id)) out.add(v.id);
             }
         }
         if (out.isEmpty()) {
@@ -319,6 +319,11 @@ public class PacksFragment extends Fragment {
     }
 
     private void installPack(Pack pack) {
+        if (!Pack.isRunnable(pack.mc)) {
+            Toast.makeText(requireContext(), "Minecraft " + pack.mc + " needs Java 25, which this launcher does not include. "
+                    + "Delete this pack and create it again with 1.21.x or older.", Toast.LENGTH_LONG).show();
+            return;
+        }
         if (pack.mods.isEmpty()) {
             Toast.makeText(requireContext(), "Add some mods first", Toast.LENGTH_SHORT).show();
             return;

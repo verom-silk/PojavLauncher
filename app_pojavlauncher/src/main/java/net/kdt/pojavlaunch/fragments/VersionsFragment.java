@@ -156,6 +156,11 @@ public class VersionsFragment extends Fragment {
 
     /** Select an existing profile that uses this version, or create one, then go back home. */
     private void useVersion(String id) {
+        if (!net.kdt.pojavlaunch.venom.Pack.isRunnable(id)) {
+            Toast.makeText(requireContext(), id + " needs Java 25, which this launcher does not include yet. Pick 1.21.x or older.",
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
         if (LauncherProfiles.mainProfileJson == null) LauncherProfiles.load();
         String key = null;
         for (Map.Entry<String, MinecraftProfile> e : LauncherProfiles.mainProfileJson.profiles.entrySet()) {

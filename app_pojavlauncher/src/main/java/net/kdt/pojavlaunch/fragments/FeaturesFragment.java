@@ -131,7 +131,8 @@ public class FeaturesFragment extends Fragment {
         JMinecraftVersionList t = (JMinecraftVersionList) ExtraCore.getValue(ExtraConstants.RELEASE_TABLE);
         if (t != null && t.versions != null) {
             for (JMinecraftVersionList.Version v : t.versions) {
-                if (v != null && v.id != null && ("release".equals(v.type) || "snapshot".equals(v.type))) ids.add(v.id);
+                if (v != null && v.id != null && ("release".equals(v.type) || "snapshot".equals(v.type))
+                        && net.kdt.pojavlaunch.venom.Pack.isRunnable(v.id)) ids.add(v.id);
             }
         }
         if (ids.isEmpty()) {
