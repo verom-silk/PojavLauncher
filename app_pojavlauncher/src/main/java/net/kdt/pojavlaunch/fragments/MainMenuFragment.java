@@ -52,6 +52,7 @@ import java.util.List;
 public class MainMenuFragment extends Fragment {
     public static final String TAG = "MainMenuFragment";
     private android.animation.Animator mPlayPulse;
+    public static boolean sShowMoreStrip = false;
 
     private static final long FRIENDS_REFRESH_MS = 15000;
     private static final long ACCOUNT_CHECK_MS = 2000;
@@ -122,7 +123,15 @@ public class MainMenuFragment extends Fragment {
                 Tools.swapFragment(requireActivity(), AboutFragment.class, AboutFragment.TAG, null));
         final View moreStrip = view.findViewById(R.id.more_strip);
         view.findViewById(R.id.tile_more).setOnClickListener(v ->
-                moreStrip.setVisibility(moreStrip.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE));
+                Tools.swapFragment(requireActivity(), FeaturesFragment.class, FeaturesFragment.TAG, null));
+        view.findViewById(R.id.tile_more).setOnLongClickListener(v -> {
+            moreStrip.setVisibility(moreStrip.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE);
+            return true;
+        });
+        if (sShowMoreStrip) {
+            sShowMoreStrip = false;
+            moreStrip.setVisibility(View.VISIBLE);
+        }
 
         mNewsButton.setOnClickListener(v -> Tools.openURL(requireActivity(), Tools.URL_HOME));
         mDiscordButton.setOnClickListener(v -> Tools.openURL(requireActivity(), getString(R.string.discord_invite)));
