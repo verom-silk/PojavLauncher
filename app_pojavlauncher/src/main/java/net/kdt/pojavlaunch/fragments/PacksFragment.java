@@ -32,6 +32,7 @@ import net.kdt.pojavlaunch.extra.ExtraConstants;
 import net.kdt.pojavlaunch.extra.ExtraCore;
 import net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles;
 import net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile;
+import net.kdt.pojavlaunch.venom.FeaturedPacks;
 import net.kdt.pojavlaunch.venom.ModrinthUtil;
 import net.kdt.pojavlaunch.venom.Pack;
 import net.kdt.pojavlaunch.venom.VenomUi;
@@ -78,6 +79,12 @@ public class PacksFragment extends Fragment {
         create.setOnClickListener(v -> showCreateDialog());
         imp.setOnClickListener(v -> showImportDialog());
 
+        root.addView(VenomUi.spacer(c, 14));
+        root.addView(VenomUi.text(c, "Featured by Venom", 16, getResources().getColor(R.color.primary_text), true));
+        for (FeaturedPacks.Def def : FeaturedPacks.ALL) root.addView(featuredCard(def));
+        root.addView(VenomUi.spacer(c, 14));
+        root.addView(VenomUi.text(c, "My packs", 16, getResources().getColor(R.color.primary_text), true));
+
         mList = new LinearLayout(c);
         mList.setOrientation(LinearLayout.VERTICAL);
         root.addView(mList);
@@ -103,6 +110,55 @@ public class PacksFragment extends Fragment {
         }
         for (Pack pack : packs) mList.addView(packCard(pack));
         Motion.entrance(childrenOf(mList));
+    }
+
+    private View featuredCard(FeaturedPacks.Def def) {
+        Context c = requireContext();
+        LinearLayout card = VenomUi.card(c);
+        card.addView(VenomUi.text(c, def.name, 18, getResources().getColor(R.color.primary_text), true));
+        card.addView(VenomUi.text(c, def.tagline, 12, getResources().getColor(R.color.accent_light), false));
+        TextView d = VenomUi.text(c, def.desc, 13, getResources().getColor(R.color.secondary_text), false);
+        d.setPadding(0, VenomUi.dp(c, 6), 0, VenomUi.dp(c, 8));
+        card.addView(d);
+        Button get = VenomUi.button(c, "Get this pack", true);
+        card.addView(get);
+        get.setOnClickListener(v -> getFeatured(def));
+        return card;
+    }
+
+    private void getFeatured(FeaturedPacks.Def def) {
+        Context c = requireContext();
+        LinearLayout l = new LinearLayout(c);
+        l.setOrientation(LinearLayout.VERTICAL);
+        int p = VenomUi.dp(c, 20);
+        l.setPadding(p, p / 2, p, 0);
+        l.addView(VenomUi.text(c, "Pick the Minecraft version and loader. Mods that have no build for that version are skipped.",
+                13, 0xFF888888, false));
+        Spinner mc = new Spinner(c);
+        mc.setAdapter(new ArrayAdapter<>(c, android.R.layout.simple_spinner_dropdown_item, releases()));
+        l.addView(mc);
+        Spinner loader = new Spinner(c);
+        loader.setAdapter(new ArrayAdapter<>(c, android.R.layout.simple_spinner_dropdown_item,
+                new String[]{"Fabric (most mods)", "Forge"}));
+        l.addView(loader);
+        new AlertDialog.Builder(c).setTitle(def.name).setView(l)
+                .setPositiveButton("Install", (dd, w) -> {
+                    String ver = (String) mc.getSelectedItem();
+                    String ld = loader.getSelectedItemPosition() == 0 ? "fabric" : "forge";
+                    String name = def.name + " " + ver + " " + cap(ld);
+                    Pack pack = Pack.load(c, name);
+                    if (pack == null) {
+                        pack = new Pack(name, ver, ld);
+                        for (String[] m : def.mods(ld)) pack.mods.add(new Pack.Mod(m[0], m[1], ""));
+                        try { pack.save(c); } catch (Exception e) {
+                            Toast.makeText(c, "Could not save pack", Toast.LENGTH_LONG).show();
+                            return;
+                        }
+                    }
+                    refresh();
+                    installPack(pack);
+                })
+                .setNegativeButton("Cancel", null).show();
     }
 
     private static View[] childrenOf(LinearLayout l) {
