@@ -1,14 +1,20 @@
-# Friends server
+# Venom presence server
 
-Tiny Node.js server (no dependencies) for the launcher's friends list and online status.
+Tiny Node.js server (no dependencies, stores nothing on disk). Friend lists live on each player's phone;
+this server only answers "who has a launcher open right now?". A player counts as online if their launcher
+pinged in the last 45 seconds.
 
     node server.js          # PORT=3000 by default
 
-Deploy it anywhere that runs Node (Render, Railway, a VPS), then put its https URL in
-`app_pojavlauncher/src/main/res/values/strings.xml` -> `friends_server_url`.
+Endpoints: `POST /presence {"username":"..."}`, `GET /online?names=a,b,c`.
 
-Endpoints: POST /presence, GET /friends?username=, POST /friends/add, POST /friends/remove.
-A user counts as online if the launcher pinged in the last 45 seconds.
+## Deploy free on Render (works from a phone browser)
 
-Known limitation: no authentication, anyone can claim any username. Add token
-verification before a public release.
+1. render.com -> New -> Blueprint -> pick this GitHub repo (it reads `render.yaml`).
+2. Wait for the deploy, copy the URL (like `https://venom-friends.onrender.com`).
+3. In the launcher: press and hold the "Friends" title on Home, paste the URL, OK.
+
+Free Render services sleep after ~15 minutes without traffic; the launcher's heartbeat wakes it up
+(the first request can take up to a minute).
+
+Known limitation: no authentication, anyone can claim any username. Nothing private is stored or returned.

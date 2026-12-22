@@ -1,33 +1,23 @@
-// Minimal friends + presence server for the launcher. No dependencies, Node 16+.
-// Run:  node server.js        (PORT env var optional, default 3000)
-// Data is kept in data.json next to this file.
+// Venom Launcher presence server. No dependencies, Node 16+.   node server.js   (PORT env var optional)
 //
-// NOTE: there is no real authentication. Anyone can claim any username.
-// Before a public release, add a login check (e.g. verify the Minecraft/Microsoft
-// access token server-side) so people cannot impersonate each other.
+// It stores NOTHING on disk. Friend lists live on each player's phone. The server only remembers
+// "who sent a heartbeat in the last 45 seconds", so restarts and free-tier sleeping are harmless.
+//
+// NOTE: there is no authentication, anyone can claim any username (fine for a friends list,
+// not fine for anything secret). Nothing private is stored or returned.
 
 const http = require('http');
-const fs = require('fs');
-const path = require('path');
 
 const PORT = process.env.PORT || 3000;
-const DATA_FILE = path.join(__dirname, 'data.json');
-const ONLINE_WINDOW_MS = 45 * 1000; // user counts as online if seen in the last 45s
-
-// users: { lowercaseName: { name, friends: [lowercaseName], lastSeen } }
-let users = {};
-try { users = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')); } catch (e) { users = {}; }
-
-let saveTimer = null;
-function save() {
-  if (saveTimer) return;
-  saveTimer = setTimeout(() => {
-    saveTimer = null;
-    fs.writeFile(DATA_FILE, JSON.stringify(users), () => {});
-  }, 1000);
-}
-
+const ONLINE_WINDOW_MS = 45 * 1000;
 const NAME_RE = /^[A-Za-z0-9_.]{1,32}$/;
+
+const lastSeen = new Map(); // lowercase name -> timestamp
+
+setInterval(() => {
+  const cutoff = Date.now() - 10 * 60 * 1000;
+  for (const [k, t] of lastSeen) if (t < cutoff) lastSeen.delete(k);
+}, 60 * 1000).unref();
 
 function send(res, code, obj) {
   res.writeHead(code, { 'Content-Type': 'application/json' });
@@ -39,7 +29,7 @@ function readBody(req) {
     let data = '';
     req.on('data', (c) => {
       data += c;
-      if (data.length > 10000) { req.destroy(); reject(new Error('too large')); }
+      if (data.length > 2000) { req.destroy(); reject(new Error('too large')); }
     });
     req.on('end', () => {
       try { resolve(data ? JSON.parse(data) : {}); } catch (e) { reject(new Error('bad json')); }
@@ -47,64 +37,24 @@ function readBody(req) {
   });
 }
 
-function touch(name) {
-  const key = name.toLowerCase();
-  if (!users[key]) users[key] = { name, friends: [], lastSeen: 0 };
-  users[key].name = name;
-  users[key].lastSeen = Date.now();
-  save();
-  return users[key];
-}
-
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost');
 
-    if (req.method === 'GET' && url.pathname === '/friends') {
-      const name = url.searchParams.get('username') || '';
-      const me = users[name.toLowerCase()];
-      if (!me) return send(res, 200, []);
+    if (req.method === 'GET' && url.pathname === '/') return send(res, 200, { ok: true, name: 'venom-presence' });
+
+    if (req.method === 'GET' && url.pathname === '/online') {
+      const names = (url.searchParams.get('names') || '').split(',').filter((n) => NAME_RE.test(n)).slice(0, 200);
       const now = Date.now();
-      const list = me.friends.filter((k) => users[k]).map((k) => ({
-        name: users[k].name,
-        online: now - users[k].lastSeen < ONLINE_WINDOW_MS,
-      }));
-      // online friends first, then alphabetical
-      list.sort((a, b) => (b.online - a.online) || a.name.localeCompare(b.name));
-      return send(res, 200, list);
+      return send(res, 200, names.filter((n) => now - (lastSeen.get(n.toLowerCase()) || 0) < ONLINE_WINDOW_MS));
     }
 
-    if (req.method === 'POST') {
+    if (req.method === 'POST' && url.pathname === '/presence') {
       const body = await readBody(req);
       const username = String(body.username || '');
       if (!NAME_RE.test(username)) return send(res, 400, { error: 'Invalid username' });
-
-      if (url.pathname === '/presence') {
-        touch(username);
-        return send(res, 200, { ok: true });
-      }
-
-      if (url.pathname === '/friends/add') {
-        const friend = String(body.friend || '');
-        if (!NAME_RE.test(friend)) return send(res, 400, { error: 'Invalid friend name' });
-        const me = touch(username);
-        const fKey = friend.toLowerCase();
-        if (fKey === username.toLowerCase()) return send(res, 400, { error: "You can't add yourself" });
-        if (!users[fKey]) return send(res, 404, { error: friend + ' has not used the launcher yet' });
-        if (!me.friends.includes(fKey)) me.friends.push(fKey);
-        if (!users[fKey].friends.includes(username.toLowerCase())) users[fKey].friends.push(username.toLowerCase());
-        save();
-        return send(res, 200, { ok: true });
-      }
-
-      if (url.pathname === '/friends/remove') {
-        const friend = String(body.friend || '').toLowerCase();
-        const me = users[username.toLowerCase()];
-        if (me) me.friends = me.friends.filter((k) => k !== friend);
-        if (users[friend]) users[friend].friends = users[friend].friends.filter((k) => k !== username.toLowerCase());
-        save();
-        return send(res, 200, { ok: true });
-      }
+      lastSeen.set(username.toLowerCase(), Date.now());
+      return send(res, 200, { ok: true });
     }
 
     send(res, 404, { error: 'Not found' });
@@ -113,4 +63,4 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, () => console.log('Friends server on port ' + PORT));
+server.listen(PORT, () => console.log('Presence server on port ' + PORT));

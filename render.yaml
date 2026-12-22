@@ -1,0 +1,8 @@
+services:
+  - type: web
+    name: venom-friends
+    runtime: node
+    plan: free
+    rootDir: friends_server
+    buildCommand: echo "nothing to build"
+    startCommand: node server.js

@@ -237,6 +237,9 @@ public class LauncherActivity extends BaseActivity {
         super.onResume();
         ContextExecutor.setActivity(this);
         mInstallTracker.attach();
+        if (mPresenceClient == null) mPresenceClient = new net.kdt.pojavlaunch.friends.FriendsClient(this);
+        mPresenceHandler.removeCallbacks(mPresenceTick);
+        mPresenceHandler.post(mPresenceTick);
     }
 
     @Override
@@ -244,6 +247,7 @@ public class LauncherActivity extends BaseActivity {
         super.onPause();
         ContextExecutor.clearActivity();
         mInstallTracker.detach();
+        mPresenceHandler.removeCallbacks(mPresenceTick);
     }
 
     @Override
@@ -356,6 +360,19 @@ public class LauncherActivity extends BaseActivity {
     /** Stuff all the view boilerplate here */
     private static final int[][] NAV = {
             {R.id.nav_home}, {R.id.nav_mods}, {R.id.nav_modpacks}, {R.id.nav_versions}, {R.id.nav_settings}};
+
+    private final android.os.Handler mPresenceHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private net.kdt.pojavlaunch.friends.FriendsClient mPresenceClient;
+    private final Runnable mPresenceTick = new Runnable() {
+        @Override
+        public void run() {
+            try {
+                net.kdt.pojavlaunch.value.MinecraftAccount acc = PojavProfile.getCurrentProfileContent(LauncherActivity.this, null);
+                if (acc != null && mPresenceClient != null) mPresenceClient.ping(acc.username);
+            } catch (Exception ignored) { }
+            mPresenceHandler.postDelayed(this, 20000);
+        }
+    };
 
     private void setupBottomNav() {
         for (int[] n : NAV) net.kdt.pojavlaunch.customui.Motion.pressable(findViewById(n[0]));

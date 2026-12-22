@@ -135,7 +135,9 @@ public class PacksFragment extends Fragment {
         l.addView(VenomUi.text(c, "Pick the Minecraft version and loader. Mods that have no build for that version are skipped.",
                 13, 0xFF888888, false));
         Spinner mc = new Spinner(c);
-        mc.setAdapter(new ArrayAdapter<>(c, android.R.layout.simple_spinner_dropdown_item, releases()));
+        List<String> rel = releases();
+        mc.setAdapter(new ArrayAdapter<>(c, android.R.layout.simple_spinner_dropdown_item, rel));
+        if (rel.indexOf("1.21.1") >= 0) mc.setSelection(rel.indexOf("1.21.1"));
         l.addView(mc);
         Spinner loader = new Spinner(c);
         loader.setAdapter(new ArrayAdapter<>(c, android.R.layout.simple_spinner_dropdown_item,
@@ -236,7 +238,9 @@ public class PacksFragment extends Fragment {
         name.setSingleLine(true);
         l.addView(name);
         Spinner mc = new Spinner(c);
-        mc.setAdapter(new ArrayAdapter<>(c, android.R.layout.simple_spinner_dropdown_item, releases()));
+        List<String> rel = releases();
+        mc.setAdapter(new ArrayAdapter<>(c, android.R.layout.simple_spinner_dropdown_item, rel));
+        if (rel.indexOf("1.21.1") >= 0) mc.setSelection(rel.indexOf("1.21.1"));
         l.addView(mc);
         Spinner loader = new Spinner(c);
         loader.setAdapter(new ArrayAdapter<>(c, android.R.layout.simple_spinner_dropdown_item,

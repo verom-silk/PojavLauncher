@@ -107,7 +107,8 @@ public class MainMenuFragment extends Fragment {
         mFriendsMessage = view.findViewById(R.id.friends_message);
         mFriendsList = view.findViewById(R.id.friends_list);
         view.findViewById(R.id.friends_add_button).setOnClickListener(v -> showAddFriendDialog());
-        mFriendsClient = new FriendsClient(getString(R.string.friends_server_url));
+        mFriendsClient = new FriendsClient(requireContext());
+        view.findViewById(R.id.friends_title).setOnLongClickListener(v -> { showServerDialog(); return true; });
 
         view.findViewById(R.id.modpacks_card).setOnClickListener(v -> openOnlineFeature(SearchModFragment.class, SearchModFragment.TAG));
         view.findViewById(R.id.tile_versions).setOnClickListener(v ->
@@ -280,16 +281,16 @@ public class MainMenuFragment extends Fragment {
             showFriendsMessage(R.string.friends_unavailable);
             return;
         }
-        if (getString(R.string.friends_server_url).contains("example.com")) {
-            showFriendsMessage(R.string.friends_not_configured);
-            return;
-        }
         final String username = mCurrentUsername;
         mFriendsClient.refresh(username, new FriendsClient.Callback<List<FriendsClient.Friend>>() {
             @Override
             public void onResult(List<FriendsClient.Friend> friends) {
                 if (!isAdded() || !username.equals(mCurrentUsername)) return;
                 showFriends(friends);
+                if (!FriendsClient.isConfigured(requireContext())) {
+                    mFriendsMessage.setText(R.string.friends_not_configured);
+                    mFriendsMessage.setVisibility(View.VISIBLE);
+                }
             }
 
             @Override
@@ -324,13 +325,25 @@ public class MainMenuFragment extends Fragment {
         }
     }
 
+    private void showServerDialog() {
+        final EditText input = new EditText(requireContext());
+        input.setHint("https://your-friends-server.onrender.com");
+        input.setSingleLine(true);
+        if (FriendsClient.isConfigured(requireContext())) input.setText(FriendsClient.serverUrl(requireContext()));
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Friends server address")
+                .setView(input)
+                .setPositiveButton(android.R.string.ok, (d, w) -> {
+                    FriendsClient.setServerUrl(requireContext(), input.getText().toString());
+                    refreshFriends();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
     private void showAddFriendDialog() {
         if (!isFriendsAvailable()) {
             Toast.makeText(requireContext(), R.string.friends_unavailable, Toast.LENGTH_SHORT).show();
-            return;
-        }
-        if (getString(R.string.friends_server_url).contains("example.com")) {
-            Toast.makeText(requireContext(), R.string.friends_not_configured, Toast.LENGTH_SHORT).show();
             return;
         }
         final EditText input = new EditText(requireContext());
