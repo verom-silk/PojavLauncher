@@ -319,7 +319,7 @@ public final class Tools {
 
         List<String> javaArgList = new ArrayList<>();
 
-        getCacioJavaArgs(javaArgList, runtime.javaVersion == 8);
+        getCacioJavaArgs(javaArgList, runtime.javaVersion == 8, runtime.javaVersion);
 
         if (versionInfo.logging != null) {
             String configFile = Tools.DIR_DATA + "/security/" + versionInfo.logging.client.file.id.replace("client", "log4j-rce-patch");
@@ -391,6 +391,36 @@ public final class Tools {
     }
 
     public static void getCacioJavaArgs(List<String> javaArgList, boolean isJava8) {
+        getCacioJavaArgs(javaArgList, isJava8, isJava8 ? 8 : 17);
+    }
+
+    /** Java 24+ removed classes that the class-loader based Caciocavallo needs, so there it is loaded as a java agent instead. */
+    private static boolean getCacioAgentArgs(List<String> javaArgList) {
+        File[] jars = new File(DIR_GAME_HOME, "caciocavallo25").listFiles((f, n) -> n.endsWith(".jar"));
+        if (jars == null || jars.length < 1) return false;
+        javaArgList.add("-Djava.awt.headless=false");
+        javaArgList.add("-Dcacio.managed.screensize=" + AWTCanvasView.AWT_CANVAS_WIDTH + "x" + AWTCanvasView.AWT_CANVAS_HEIGHT);
+        javaArgList.add("-Dcacio.font.fontmanager=sun.awt.X11FontManager");
+        javaArgList.add("-Dcacio.font.fontscaler=sun.font.FreetypeFontScaler");
+        javaArgList.add("-Dswing.defaultlaf=javax.swing.plaf.metal.MetalLookAndFeel");
+        javaArgList.add("-javaagent:" + jars[0].getAbsolutePath());
+        javaArgList.add("-Dawt.toolkit=com.github.caciocavallosilano.cacio.ctc.CTCToolkit");
+        javaArgList.add("-Djava.awt.graphicsenv=com.github.caciocavallosilano.cacio.ctc.CTCGraphicsEnvironment");
+        String[] exports = {"java.desktop/java.awt", "java.desktop/java.awt.peer", "java.desktop/sun.awt.image",
+                "java.desktop/sun.java2d", "java.desktop/java.awt.dnd.peer", "java.desktop/sun.awt",
+                "java.desktop/sun.awt.event", "java.desktop/sun.awt.datatransfer", "java.desktop/sun.font"};
+        for (String e : exports) javaArgList.add("--add-exports=" + e + "=ALL-UNNAMED");
+        javaArgList.add("--add-opens=java.base/java.util=ALL-UNNAMED");
+        javaArgList.add("--add-opens=java.desktop/java.awt=ALL-UNNAMED");
+        javaArgList.add("--add-opens=java.desktop/sun.font=ALL-UNNAMED");
+        javaArgList.add("--add-opens=java.desktop/sun.java2d=ALL-UNNAMED");
+        javaArgList.add("--add-opens=java.base/java.lang.reflect=ALL-UNNAMED");
+        javaArgList.add("--add-opens=java.base/java.net=ALL-UNNAMED");
+        return true;
+    }
+
+    public static void getCacioJavaArgs(List<String> javaArgList, boolean isJava8, int javaVersion) {
+        if (javaVersion >= 24 && getCacioAgentArgs(javaArgList)) return;
         // Caciocavallo config AWT-enabled version
         javaArgList.add("-Djava.awt.headless=false");
         javaArgList.add("-Dcacio.managed.screensize=" + AWTCanvasView.AWT_CANVAS_WIDTH + "x" + AWTCanvasView.AWT_CANVAS_HEIGHT);

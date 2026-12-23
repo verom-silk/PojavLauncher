@@ -90,6 +90,11 @@ public class AsyncAssetManager {
             } catch (IOException e) {
                 Log.e("AsyncAssetManager", "Failed o unpack components !",e );
             }
+            try {
+                unpackComponent(ctx, "caciocavallo25", false);
+            } catch (IOException e) {
+                Log.w("AsyncAssetManager", "No Java 25 AWT component in this build", e);
+            }
             ProgressLayout.clearProgress(ProgressLayout.EXTRACT_COMPONENTS);
         });
     }

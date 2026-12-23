@@ -43,9 +43,9 @@ public class Pack {
         for (int i = 0; i < mods.size(); i++) if (mods.get(i).id.equals(projectId)) { mods.remove(i); return; }
     }
 
-    /** Versions named like 26.1 (year based) need Java 25, which this launcher does not bundle (Java 8, 17, 21 only). */
+    /** Java 25 is bundled now, so every version can be tried (26.x is experimental). */
     public static boolean isRunnable(String versionId) {
-        return versionId != null && !versionId.matches("^(2[5-9]|[3-9]\\d)\\.\\d+.*");
+        return versionId != null;
     }
 
     public static String safeName(String n) {

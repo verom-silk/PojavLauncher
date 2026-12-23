@@ -56,6 +56,18 @@ jobs:
             mkdir -p "$GITHUB_WORKSPACE/app_pojavlauncher/src/main/assets/components/$d"
             cp -r "assets/components/$d/." "$GITHUB_WORKSPACE/app_pojavlauncher/src/main/assets/components/$d/"
           done
+          # Java 25 (needed by Minecraft 26.x) from MojoLauncher's open-source OpenJDK build
+          mkdir -p "$GITHUB_WORKSPACE/app_pojavlauncher/src/main/assets/components/jre-25"
+          wget -q -O /tmp/jre25.zip https://github.com/MojoLauncher/android-openjdk-build-17-25/releases/download/rolling/jre25-pojav.zip
+          unzip -q /tmp/jre25.zip -d "$GITHUB_WORKSPACE/app_pojavlauncher/src/main/assets/components/jre-25"
+          # Caciocavallo as a java agent (works on Java 24+), from MojoLauncher's fork
+          mkdir -p "$GITHUB_WORKSPACE/app_pojavlauncher/src/main/assets/components/caciocavallo25"
+          if wget -q -O "$GITHUB_WORKSPACE/app_pojavlauncher/src/main/assets/components/caciocavallo25/cacio-agent.jar" "https://jitpack.io/com/github/MojoLauncher/caciocavallo17/cacio-tta/-411454b006-1/cacio-tta--411454b006-1-jar-with-dependencies.jar"; then
+            echo 20261223 > "$GITHUB_WORKSPACE/app_pojavlauncher/src/main/assets/components/caciocavallo25/version"
+          else
+            echo "cacio agent download failed"; rm -rf "$GITHUB_WORKSPACE/app_pojavlauncher/src/main/assets/components/caciocavallo25"
+          fi
+          ls -l "$GITHUB_WORKSPACE/app_pojavlauncher/src/main/assets/components/"jre-25 "$GITHUB_WORKSPACE/app_pojavlauncher/src/main/assets/components/"caciocavallo25 || true
 
       - uses: gradle/actions/setup-gradle@v4
         with:
@@ -92,6 +104,7 @@ jobs:
           rm -r app_pojavlauncher/src/main/assets/components/jre
           rm -r app_pojavlauncher/src/main/assets/components/jre-new
           rm -r app_pojavlauncher/src/main/assets/components/jre-21
+          rm -rf app_pojavlauncher/src/main/assets/components/jre-25
           gradle assembleDebug
           mv app_pojavlauncher/build/outputs/apk/debug/app_pojavlauncher-debug.apk out/app-debug-noruntime.apk
       - name: Gen md5sums
