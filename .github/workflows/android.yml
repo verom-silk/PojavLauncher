@@ -34,7 +34,16 @@ jobs:
       - name: Get LTW
         run: |
           cd app_pojavlauncher/libs
-          wget https://github.com/PojavLauncherTeam/LTW/releases/latest/download/ltw-release.aar
+          # Newer LTW from MojoLauncher (supports the shader format of Minecraft 1.21.5+). Fall back to the old one if the build fails.
+          if git clone --depth 1 https://github.com/MojoLauncher/LTW /tmp/ltw \
+             && (cd /tmp/ltw && chmod +x gradlew && JAVA_HOME="$JAVA_HOME_11_X64" ./gradlew :ltw:assembleRelease --no-daemon -q) \
+             && [ -f /tmp/ltw/ltw/build/outputs/aar/ltw-release.aar ]; then
+            cp /tmp/ltw/ltw/build/outputs/aar/ltw-release.aar ltw-release.aar
+            echo "Using MojoLauncher LTW"
+          else
+            echo "MojoLauncher LTW build failed, using upstream LTW"
+            wget https://github.com/PojavLauncherTeam/LTW/releases/latest/download/ltw-release.aar
+          fi
 
       - name: Get Java runtimes from the official release APK
         run: |
