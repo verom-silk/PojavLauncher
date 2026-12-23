@@ -125,6 +125,10 @@ public class LauncherActivity extends BaseActivity {
             ExtraCore.setValue(ExtraConstants.SELECT_AUTH_METHOD, true);
             return false;
         }
+        if (needsMesaButMissing(selectedInstance.versionId)) {
+            showMojoHandoff();
+            return false;
+        }
         String normalizedVersionId = MoJsonExtras.normalizeVersionId(selectedInstance.versionId);
         JVersionList.Version mcVersion = MoJsonExtras.getListedVersion(normalizedVersionId);
         new MoJsonDownloader().start(
@@ -386,6 +390,32 @@ public class LauncherActivity extends BaseActivity {
             ic.setColorFilter(c);
             label.setTextColor(c);
         }
+    }
+
+    /** Minecraft 26.x draws through SDL3 and needs the Mesa renderer, which is not part of this build. */
+    private boolean needsMesaButMissing(String versionId) {
+        if (versionId == null) return false;
+        if (!java.util.regex.Pattern.compile("(?<![0-9.])(2[6-9]|[3-9][0-9])\\.[0-9]+").matcher(versionId).find()) return false;
+        java.util.List<String> ids = git.artdeell.mojo.game.renderer.RendererCache.getCompatibleRenderers(this).rendererIds;
+        for (String id : ids) {
+            if (id.equals(git.artdeell.mojo.game.renderer.def.Renderers.MESA_RENDERER)
+                    || id.equals(git.artdeell.mojo.game.renderer.def.Renderers.MESA_RENDERER_EXT)
+                    || id.equals(git.artdeell.mojo.game.renderer.def.Renderers.ZINK_RENDERER)) return false;
+        }
+        return true;
+    }
+
+    private void showMojoHandoff() {
+        final String pkg = "git.artdeell.mjlaunch";
+        android.content.Intent launch = getPackageManager().getLaunchIntentForPackage(pkg);
+        androidx.appcompat.app.AlertDialog.Builder b = new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle("Minecraft 26.x")
+                .setMessage("Minecraft 26.x needs a graphics renderer (Mesa) that Venom Launcher does not include yet, "
+                        + "so it would only show \"No supported graphics backend\".\n\n"
+                        + "Use MojoLauncher for 26.x, and Venom Launcher for 1.21.x and older.")
+                .setNegativeButton(android.R.string.cancel, null);
+        if (launch != null) b.setPositiveButton("Open MojoLauncher", (d, w) -> startActivity(launch));
+        b.show();
     }
 
     private void bindViews(){
