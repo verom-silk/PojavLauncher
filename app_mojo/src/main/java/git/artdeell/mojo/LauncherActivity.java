@@ -62,6 +62,7 @@ public class LauncherActivity extends BaseActivity {
     private final FragmentManager.FragmentLifecycleCallbacks mFragmentCallbackListener = new FragmentManager.FragmentLifecycleCallbacks() {
         @Override
         public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment f) {
+            updateBottomNav(f);
             mSettingsButton.setImageDrawable(ContextCompat.getDrawable(getBaseContext(), f instanceof MainMenuFragment
                     ? R.drawable.ic_px_sliders : R.drawable.ic_px_home));
         }
@@ -173,6 +174,8 @@ public class LauncherActivity extends BaseActivity {
 
         getWindow().setBackgroundDrawable(null);
         bindViews();
+        setupBottomNav();
+        mPresenceClient = new git.artdeell.mojo.friends.FriendsClient(this);
         mRequestPermissionLauncher = this.registerForActivityResult(
                 new ActivityResultContracts.RequestPermission(),
                 isAllowed -> {
@@ -208,6 +211,7 @@ public class LauncherActivity extends BaseActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        mPresenceHandler.post(mPresenceTick);
         ContextExecutor.setActivity(this);
         InstanceInstaller.postInstallCheck(this);
     }
@@ -215,6 +219,7 @@ public class LauncherActivity extends BaseActivity {
     @Override
     protected void onPause() {
         super.onPause();
+        mPresenceHandler.removeCallbacks(mPresenceTick);
         ContextExecutor.clearActivity();
     }
 
@@ -324,6 +329,65 @@ public class LauncherActivity extends BaseActivity {
     }
 
     /** Stuff all the view boilerplate here */
+    private static final int[] NAV = {R.id.nav_home, R.id.nav_mods, R.id.nav_modpacks, R.id.nav_versions, R.id.nav_settings};
+
+    private final android.os.Handler mPresenceHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private git.artdeell.mojo.friends.FriendsClient mPresenceClient;
+    private final Runnable mPresenceTick = new Runnable() {
+        @Override
+        public void run() {
+            MojoApplication.sExecutorService.execute(() -> {
+                git.artdeell.mojo.authenticator.accounts.Account acc = git.artdeell.mojo.venom.VenomUi.currentAccount();
+                if (acc != null && mPresenceClient != null) mPresenceClient.ping(acc.username);
+            });
+            mPresenceHandler.postDelayed(this, 20000);
+        }
+    };
+
+    private void setupBottomNav() {
+        for (int id : NAV) git.artdeell.mojo.customui.Motion.pressable(findViewById(id));
+        findViewById(R.id.nav_home).setOnClickListener(v -> Tools.backToMainMenu(this));
+        findViewById(R.id.nav_mods).setOnClickListener(v -> navTo(git.artdeell.mojo.fragments.SearchModFragment.class,
+                git.artdeell.mojo.fragments.SearchModFragment.TAG));
+        findViewById(R.id.nav_modpacks).setOnClickListener(v -> navTo(git.artdeell.mojo.fragments.PacksFragment.class,
+                git.artdeell.mojo.fragments.PacksFragment.TAG));
+        findViewById(R.id.nav_versions).setOnClickListener(v -> navTo(git.artdeell.mojo.fragments.FeaturesFragment.class,
+                git.artdeell.mojo.fragments.FeaturesFragment.TAG));
+        findViewById(R.id.nav_settings).setOnClickListener(v -> navTo(LauncherPreferenceFragment.class, SETTING_FRAGMENT_TAG));
+    }
+
+    private void navTo(Class<? extends Fragment> cls, String tag) {
+        FragmentManager manager = getSupportFragmentManager();
+        if(manager.isStateSaved()) return;
+        Fragment cur = manager.findFragmentById(mFragmentView.getId());
+        if (cur != null && cls.isInstance(cur)) return;
+        Tools.backToMainMenu(this);
+        Tools.swapFragment(this, cls, tag, null);
+    }
+
+    private void updateBottomNav(Fragment f) {
+        int active = R.id.nav_home;
+        if (f instanceof git.artdeell.mojo.fragments.SearchModFragment) active = R.id.nav_mods;
+        else if (f instanceof git.artdeell.mojo.fragments.PacksFragment) active = R.id.nav_modpacks;
+        else if (f instanceof git.artdeell.mojo.fragments.FeaturesFragment) active = R.id.nav_versions;
+        else if (f instanceof LauncherPreferenceFragment) active = R.id.nav_settings;
+        else if (!(f instanceof MainMenuFragment)) active = 0;
+        int on = ContextCompat.getColor(this, R.color.accent_light);
+        int off = ContextCompat.getColor(this, R.color.secondary_text);
+        for (int id : NAV) {
+            View item = findViewById(id);
+            if (item == null) continue;
+            String entry = getResources().getResourceEntryName(id);
+            int c = id == active ? on : off;
+            android.widget.ImageView ic = item.findViewById(getResources().getIdentifier(entry + "_icon", "id", getPackageName()));
+            android.widget.TextView label = item.findViewById(getResources().getIdentifier(entry + "_label", "id", getPackageName()));
+            ic.animate().scaleX(id == active ? 1.22f : 1f).scaleY(id == active ? 1.22f : 1f)
+                    .setDuration(260).setInterpolator(new android.view.animation.OvershootInterpolator(3f)).start();
+            ic.setColorFilter(c);
+            label.setTextColor(c);
+        }
+    }
+
     private void bindViews(){
         mFragmentView = findViewById(R.id.container_fragment);
         mSettingsButton = findViewById(R.id.setting_button);
