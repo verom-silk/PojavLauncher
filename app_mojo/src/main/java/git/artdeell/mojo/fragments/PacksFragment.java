@@ -360,10 +360,10 @@ public class PacksFragment extends Fragment {
                         if (instName.equals(in.name)) { found = in; break; }
                     }
                     if (found == null) {
-                        found = git.artdeell.mojo.instances.Instances.createInstance(i -> {
-                            i.name = instName;
-                            i.versionId = loaderId;
-                            i.sharedData = false;
+                        found = git.artdeell.mojo.instances.Instances.createInstance(ni -> {
+                            ni.name = instName;
+                            ni.versionId = loaderId;
+                            ni.sharedData = false;
                         }, dirName);
                     } else {
                         found.versionId = loaderId;
