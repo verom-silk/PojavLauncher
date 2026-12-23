@@ -30,8 +30,12 @@ public class ExitActivity extends AppCompatActivity {
 
         String message = isSignal ? getString(R.string.mcn_abort_title) : getString(R.string.mcn_exit_title, code);
 
+        String why = "";
+        if (isSignal || code != 0) {
+            try { why = "\n\n" + git.artdeell.mojo.venom.CrashAnalyzer.analyze(); } catch (Throwable ignored) {}
+        }
         new AlertDialog.Builder(this)
-                .setMessage(message)
+                .setMessage(message + why)
                 .setPositiveButton(R.string.main_share_logs, (dialog, which) -> shareLog(this))
                 .setOnDismissListener(dialog -> ExitActivity.this.finish())
                 .show();

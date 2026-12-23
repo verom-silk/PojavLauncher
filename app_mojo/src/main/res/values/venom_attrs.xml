@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="venomAccent" format="color" />
+    <attr name="venomAccentEnd" format="color" />
+    <attr name="venomAccentLight" format="color" />
+    <attr name="venomBannerStart" format="color" />
+    <attr name="venomBannerEnd" format="color" />
+    <attr name="venomHeroStart" format="color" />
+    <attr name="venomHeroCenter" format="color" />
+    <attr name="venomHeroEnd" format="color" />
+    <attr name="venomSpaceA" format="color" />
+    <attr name="venomSpaceB" format="color" />
+    <attr name="venomSpaceC" format="color" />
+    <attr name="venomNebulaA" format="color" />
+    <attr name="venomNebulaB" format="color" />
+</resources>
