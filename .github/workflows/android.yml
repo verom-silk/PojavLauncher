@@ -69,6 +69,14 @@ jobs:
           fi
           ls -l "$GITHUB_WORKSPACE/app_pojavlauncher/src/main/assets/components/"jre-25 "$GITHUB_WORKSPACE/app_pojavlauncher/src/main/assets/components/"caciocavallo25 || true
 
+      - name: Keep only arm64 runtimes (smaller APK)
+        run: |
+          cd app_pojavlauncher/src/main/assets/components
+          for d in jre jre-new jre-21 jre-25; do
+            rm -f "$d"/bin-arm.tar.xz "$d"/bin-x86.tar.xz "$d"/bin-x86_64.tar.xz
+            ls -l "$d"
+          done
+
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.11"
