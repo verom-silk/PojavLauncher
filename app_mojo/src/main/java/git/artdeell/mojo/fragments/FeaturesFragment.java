@@ -81,6 +81,7 @@ public class FeaturesFragment extends Fragment {
                 {R.drawable.ic_tile_settings, "Controls", "Edit on-screen controls", (Action) () -> startActivity(new Intent(requireContext(), CustomControlsActivity.class))},
                 {R.drawable.ic_tile_settings, "Settings", "Renderer, RAM, Java, video", (Action) () -> open(LauncherPreferenceFragment.class, LauncherActivity.SETTING_FRAGMENT_TAG)},
                 {R.drawable.ic_tile_more, "More tools", "Install .jar, logs, game folder", (Action) () -> { MainMenuFragment.sShowMoreStrip = true; Tools.backToMainMenu(requireActivity()); }},
+                {R.drawable.ic_tile_more, "About", "Venom Launcher", (Action) this::about},
         };
         for (int i = 0; i < items.length; i++) {
             if (i % 2 == 0) {
@@ -199,5 +200,13 @@ public class FeaturesFragment extends Fragment {
                     Toast.makeText(c, "Applied: " + opts[which].split("  ")[0], Toast.LENGTH_SHORT).show();
                 })
                 .setNegativeButton("Cancel", null).show();
+    }
+
+    private void about() {
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Venom Launcher")
+                .setMessage("Made by VenomSilk.\n\nInspired by MojoLauncher. Licensed under LGPL-3.0; original copyright and license notices are kept.")
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
     }
 }
