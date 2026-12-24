@@ -33,9 +33,13 @@ public class FriendsClient {
     public static class Friend {
         public final String name;
         public final boolean online;
-        public Friend(String name, boolean online) {
+        /** Server address the friend is playing on right now, or "" */
+        public final String server;
+        public Friend(String name, boolean online) { this(name, online, ""); }
+        public Friend(String name, boolean online, String server) {
             this.name = name;
             this.online = online;
+            this.server = server == null ? "" : server;
         }
     }
 
@@ -119,17 +123,50 @@ public class FriendsClient {
         run(callback, () -> {
             String base = serverUrl(mContext);
             post(base + "/presence", new JSONObject().put("username", username));
-            Set<String> online = new HashSet<>();
+            java.util.Map<String, Friend> byName = new java.util.HashMap<>();
             if (!names.isEmpty()) {
-                String body = get(base + "/online?names=" + URLEncoder.encode(String.join(",", names), "UTF-8"));
+                String body = get(base + "/status?names=" + URLEncoder.encode(String.join(",", names), "UTF-8"));
                 org.json.JSONArray arr = new org.json.JSONArray(body);
-                for (int i = 0; i < arr.length(); i++) online.add(arr.getString(i).toLowerCase(Locale.ROOT));
+                for (int i = 0; i < arr.length(); i++) {
+                    JSONObject o = arr.getJSONObject(i);
+                    byName.put(o.getString("name").toLowerCase(Locale.ROOT),
+                            new Friend(o.getString("name"), o.optBoolean("online"), o.optString("server", "")));
+                }
             }
             List<Friend> out = new ArrayList<>();
-            for (String n : names) out.add(new Friend(n, online.contains(n.toLowerCase(Locale.ROOT))));
+            for (String n : names) {
+                Friend f = byName.get(n.toLowerCase(Locale.ROOT));
+                out.add(f != null ? new Friend(n, f.online, f.server) : new Friend(n, false));
+            }
             Collections.sort(out, (a, b) -> a.online == b.online ? a.name.compareToIgnoreCase(b.name) : (a.online ? -1 : 1));
             return out;
         });
+    }
+
+    /** Send an invite to a friend. */
+    public void invite(String from, String to, String server, Callback<Boolean> callback) {
+        if (!isConfigured(mContext)) { callback.onError("Set the friends server address first"); return; }
+        run(callback, () -> {
+            post(serverUrl(mContext) + "/invite", new JSONObject().put("from", from).put("to", to).put("server", server));
+            return true;
+        });
+    }
+
+    /** Blocking helper for background threads: heartbeat with the current game server, returns pending invites {from, server}. */
+    public static List<String[]> syncBlocking(Context c, String username, String server) {
+        List<String[]> invites = new ArrayList<>();
+        if (username == null || !username.matches("[A-Za-z0-9_.]{1,32}") || !isConfigured(c)) return invites;
+        FriendsClient fc = new FriendsClient(c);
+        try {
+            fc.post(serverUrl(c) + "/presence", new JSONObject().put("username", username).put("server", server == null ? "" : server));
+            org.json.JSONArray arr = new org.json.JSONArray(fc.get(serverUrl(c) + "/invites?user=" + URLEncoder.encode(username, "UTF-8")));
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject o = arr.getJSONObject(i);
+                invites.add(new String[]{o.getString("from"), o.getString("server")});
+            }
+        } catch (Exception ignored) { }
+        fc.shutdown();
+        return invites;
     }
 
     /** Fire-and-forget heartbeat, used by the launcher while any screen is open. */

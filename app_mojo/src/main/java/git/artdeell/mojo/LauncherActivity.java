@@ -213,8 +213,39 @@ public class LauncherActivity extends BaseActivity {
     }
 
     @Override
+    protected void onNewIntent(android.content.Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleInviteIntent(intent);
+    }
+
+    private void handleInviteIntent(android.content.Intent intent) {
+        if (intent == null) return;
+        final String from = intent.getStringExtra(git.artdeell.mojo.friends.FriendsSync.EXTRA_INVITE_FROM);
+        final String server = intent.getStringExtra(git.artdeell.mojo.friends.FriendsSync.EXTRA_INVITE_SERVER);
+        if (from == null || server == null) return;
+        intent.removeExtra(git.artdeell.mojo.friends.FriendsSync.EXTRA_INVITE_FROM);
+        intent.removeExtra(git.artdeell.mojo.friends.FriendsSync.EXTRA_INVITE_SERVER);
+        new android.app.AlertDialog.Builder(this)
+                .setTitle(from + " invited you")
+                .setMessage("Server: " + server)
+                .setPositiveButton("Join", (d, w) -> {
+                    git.artdeell.mojo.friends.FriendsSync.queueJoin(server);
+                    ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true);
+                })
+                .setNeutralButton("Copy IP", (d, w) -> {
+                    android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                    cm.setPrimaryClip(android.content.ClipData.newPlainText("server", server));
+                    android.widget.Toast.makeText(this, "Copied " + server, android.widget.Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
+        handleInviteIntent(getIntent());
         mPresenceHandler.post(mPresenceTick);
         ContextExecutor.setActivity(this);
         InstanceInstaller.postInstallCheck(this);
@@ -340,10 +371,8 @@ public class LauncherActivity extends BaseActivity {
     private final Runnable mPresenceTick = new Runnable() {
         @Override
         public void run() {
-            MojoApplication.sExecutorService.execute(() -> {
-                git.artdeell.mojo.authenticator.accounts.Account acc = git.artdeell.mojo.venom.VenomUi.currentAccount();
-                if (acc != null && mPresenceClient != null) mPresenceClient.ping(acc.username);
-            });
+            MojoApplication.sExecutorService.execute(() ->
+                    git.artdeell.mojo.friends.FriendsSync.tick(getApplicationContext(), false));
             mPresenceHandler.postDelayed(this, 20000);
         }
     };

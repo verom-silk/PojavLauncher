@@ -491,7 +491,24 @@ public class GameRunner {
         if(versionInfo.minecraftArguments != null){
             clientArgs.addAll(splitAndFilterEmpty(versionInfo.minecraftArguments));
         }
-        return JSONUtils.insertJSONValueList(clientArgs, varArgMap);
+        List<String> finalArgs = JSONUtils.insertJSONValueList(clientArgs, varArgMap);
+        String join = git.artdeell.mojo.friends.FriendsSync.takeJoin();
+        if (join != null && join.matches("[A-Za-z0-9_.\\-:\\[\\]]{1,100}")) {
+            if (versionName != null && versionName.matches("^(1\\.(2[0-9]|[3-9][0-9])|2[6-9]|[3-9][0-9])(\\D.*)?$")) {
+                finalArgs.add("--quickPlayMultiplayer");
+                finalArgs.add(join);
+            } else {
+                String host = join;
+                String port = "25565";
+                int idx = join.lastIndexOf(':');
+                if (idx > 0 && !join.endsWith("]")) { host = join.substring(0, idx); port = join.substring(idx + 1); }
+                finalArgs.add("--server");
+                finalArgs.add(host);
+                finalArgs.add("--port");
+                finalArgs.add(port);
+            }
+        }
+        return finalArgs;
     }
 
     private static List<String> splitAndFilterEmpty(String argStr) {
