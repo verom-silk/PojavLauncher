@@ -215,6 +215,15 @@ public class GameRunner {
             }
         }
 
+        // Minecraft 26.x renders through SDL3 and needs the Mesa renderer
+        if(java.util.regex.Pattern.compile("(?<![0-9.])(2[6-9]|[3-9][0-9])\\.[0-9]+").matcher(versionId).find()) {
+            RenderSpec mesa = GameRenderer.getKnownRenderer(Renderers.MESA_RENDERER);
+            if(mesa != null && mesa.compatibleDevice(activity) && !(renderer instanceof git.artdeell.mojo.game.renderer.impl.MesaRenderSpec)) {
+                switchRendererIfSupported(true, mesa, gameRenderer, instance, activity, 0);
+                renderer = gameRenderer.getCurrentRenderer();
+            }
+        }
+
         boolean isLtw = renderer instanceof GLESRenderSpec.LTWRenderSpec;
 
         if(isLtw && checkRenderDistance(versionInfo, gamedir)) {
