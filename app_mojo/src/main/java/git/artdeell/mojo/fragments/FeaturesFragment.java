@@ -76,6 +76,7 @@ public class FeaturesFragment extends Fragment {
                 {R.drawable.ic_tile_mods, "Pack Studio", "Build and share your own pack", (Action) () -> open(PacksFragment.class, PacksFragment.TAG)},
                 {R.drawable.ic_tile_skin, "Skins", "Library, copy any player's skin", (Action) () -> open(SkinsFragment.class, SkinsFragment.TAG)},
                 {R.drawable.ic_tile_theme, "Themes", "Purple, Blue, Galaxy, Technoblade...", (Action) () -> open(ThemesFragment.class, ThemesFragment.TAG)},
+                {R.drawable.ic_tile_skin, "Friends", "Add friends, see who is online", (Action) () -> open(FriendsFragment.class, FriendsFragment.TAG)},
                 {R.drawable.ic_tile_versions, "New installation", "Create a fresh profile", (Action) this::newInstallation},
                 {R.drawable.ic_tile_settings, "Performance", "Battery, balanced or max quality", (Action) this::performance},
                 {R.drawable.ic_tile_settings, "Controls", "Edit on-screen controls", (Action) () -> startActivity(new Intent(requireContext(), CustomControlsActivity.class))},
