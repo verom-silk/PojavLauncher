@@ -392,7 +392,7 @@ public class LauncherActivity extends BaseActivity {
         }
     }
 
-    /** Minecraft 26.x draws through SDL3 and needs the Mesa renderer, which is not part of this build. */
+    /** Minecraft 26.x is not supported in this build yet. */
     private boolean needsMesaButMissing(String versionId) {
         if (versionId == null) return false;
         if (!java.util.regex.Pattern.compile("(?<![0-9.])(2[6-9]|[3-9][0-9])\\.[0-9]+").matcher(versionId).find()) return false;
@@ -406,16 +406,11 @@ public class LauncherActivity extends BaseActivity {
     }
 
     private void showMojoHandoff() {
-        final String pkg = "git.artdeell.mjlaunch";
-        android.content.Intent launch = getPackageManager().getLaunchIntentForPackage(pkg);
-        androidx.appcompat.app.AlertDialog.Builder b = new androidx.appcompat.app.AlertDialog.Builder(this)
+        new androidx.appcompat.app.AlertDialog.Builder(this)
                 .setTitle("Minecraft 26.x")
-                .setMessage("Minecraft 26.x needs a graphics renderer (Mesa) that Venom Launcher does not include yet, "
-                        + "so it would only show \"No supported graphics backend\".\n\n"
-                        + "Use MojoLauncher for 26.x, and Venom Launcher for 1.21.x and older.")
-                .setNegativeButton(android.R.string.cancel, null);
-        if (launch != null) b.setPositiveButton("Open MojoLauncher", (d, w) -> startActivity(launch));
-        b.show();
+                .setMessage("26.x support is coming soon to Venom Launcher. For now, pick 1.21.11 or any older version.")
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
     }
 
     private void bindViews(){
