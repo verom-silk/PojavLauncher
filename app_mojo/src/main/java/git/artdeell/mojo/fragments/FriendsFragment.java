@@ -139,7 +139,7 @@ public class FriendsFragment extends Fragment {
         boolean configured = FriendsClient.isConfigured(c);
         mNote.setText(!configured
                 ? "Friends are saved on this phone. Online status needs a friends server: tap \"Friends server address\" below."
-                : (friends.isEmpty() ? "" : "Long-press a friend to remove."));
+                : (friends.isEmpty() ? "" : "Tap a friend to invite or join. Long-press to remove."));
         if (friends.isEmpty()) {
             TextView t = VenomUi.text(c, "No friends yet. Type a username above and tap Add.", 14,
                     getResources().getColor(R.color.secondary_text), false);
@@ -151,8 +151,11 @@ public class FriendsFragment extends Fragment {
         for (FriendsClient.Friend f : friends) {
             View row = inf.inflate(R.layout.item_friend, mList, false);
             ((TextView) row.findViewById(R.id.friend_name)).setText(f.name);
-            ((TextView) row.findViewById(R.id.friend_status)).setText(f.online ? R.string.friends_online : R.string.friends_offline);
+            TextView st = (TextView) row.findViewById(R.id.friend_status);
+            if (f.online && !f.server.isEmpty()) st.setText("Playing on " + f.server);
+            else st.setText(f.online ? R.string.friends_online : R.string.friends_offline);
             row.findViewById(R.id.friend_dot).setBackgroundResource(f.online ? R.drawable.bg_dot_online : R.drawable.bg_dot_offline);
+            row.setOnClickListener(v -> showFriendMenu(f));
             row.setOnLongClickListener(v -> {
                 new AlertDialog.Builder(c)
                         .setTitle(R.string.friends_remove_title)
@@ -168,6 +171,56 @@ public class FriendsFragment extends Fragment {
             });
             mList.addView(row);
         }
+    }
+
+    private void showFriendMenu(FriendsClient.Friend f) {
+        final boolean hasServer = !f.server.isEmpty();
+        final String[] items = hasServer
+                ? new String[]{"Join " + f.server, "Copy IP", "Invite to a server", "Remove"}
+                : new String[]{"Invite to a server", "Remove"};
+        new AlertDialog.Builder(requireContext())
+                .setTitle(f.name)
+                .setItems(items, (d, which) -> {
+                    int a = hasServer ? which : which + 2;
+                    if (a == 0) {
+                        git.artdeell.mojo.friends.FriendsSync.queueJoin(f.server);
+                        git.artdeell.mojo.extra.ExtraCore.setValue(git.artdeell.mojo.extra.ExtraConstants.LAUNCH_GAME, true);
+                    } else if (a == 1) {
+                        android.content.ClipboardManager cm = (android.content.ClipboardManager) requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
+                        cm.setPrimaryClip(android.content.ClipData.newPlainText("server", f.server));
+                        toast("Copied " + f.server);
+                    } else if (a == 2) {
+                        askInvite(f.name);
+                    } else {
+                        mClient.removeFriend(mUser, f.name, new FriendsClient.Callback<Boolean>() {
+                            @Override public void onResult(Boolean r) { if (isAdded()) refresh(); }
+                            @Override public void onError(String m) { if (isAdded()) toast(m); }
+                        });
+                    }
+                })
+                .show();
+    }
+
+    private void askInvite(String friend) {
+        final EditText ip = new EditText(requireContext());
+        ip.setHint("play.example.com or 1.2.3.4:25565");
+        ip.setSingleLine(true);
+        ip.setText(requireContext().getSharedPreferences("venom_friends", Context.MODE_PRIVATE).getString("last_invite_ip", ""));
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Invite " + friend)
+                .setMessage("Server address to send")
+                .setView(ip)
+                .setPositiveButton("Send invite", (d, w) -> {
+                    String addr = ip.getText().toString().trim();
+                    if (addr.isEmpty()) return;
+                    requireContext().getSharedPreferences("venom_friends", Context.MODE_PRIVATE).edit().putString("last_invite_ip", addr).apply();
+                    mClient.invite(mUser, friend, addr, new FriendsClient.Callback<Boolean>() {
+                        @Override public void onResult(Boolean r) { if (isAdded()) toast("Invite sent to " + friend); }
+                        @Override public void onError(String m) { if (isAdded()) toast(m); }
+                    });
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 
     private void showServerDialog() {
