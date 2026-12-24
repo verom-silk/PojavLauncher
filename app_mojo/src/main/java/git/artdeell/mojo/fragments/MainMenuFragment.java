@@ -126,6 +126,23 @@ public class MainMenuFragment extends Fragment {
             moreStrip.setVisibility(moreStrip.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE);
             return true;
         });
+        if (moreStrip instanceof android.view.ViewGroup) {
+            android.view.ViewGroup holder = (android.view.ViewGroup) ((android.view.ViewGroup) moreStrip).getChildAt(0);
+            int sz = (int) (30 * getResources().getDisplayMetrics().density);
+            for (int bi = 0; bi < holder.getChildCount(); bi++) {
+                View bv = holder.getChildAt(bi);
+                if (!(bv instanceof android.widget.Button)) continue;
+                android.widget.Button bb = (android.widget.Button) bv;
+                android.graphics.drawable.Drawable dr = bb.getCompoundDrawables()[1];
+                if (dr == null) continue;
+                dr = dr.mutate();
+                dr.setBounds(0, 0, sz, sz);
+                bb.setCompoundDrawables(null, dr, null, null);
+                bb.setTextSize(11);
+                bb.setSingleLine(true);
+                bb.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            }
+        }
         if (sShowMoreStrip) {
             sShowMoreStrip = false;
             moreStrip.setVisibility(View.VISIBLE);

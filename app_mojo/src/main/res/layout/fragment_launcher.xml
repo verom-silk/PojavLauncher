@@ -86,10 +86,13 @@
 						android:background="@drawable/bg_version_pill"
 						android:textColor="@color/primary_text"
 						android:textStyle="bold"
+						android:maxLines="1"
+						android:ellipsize="end"
+						android:textSize="@dimen/_11ssp"
 						android:drawableEnd="@drawable/spinner_arrow"
 						app:drawableEndSize="@dimen/padding_heavy"
 						app:drawableStartIntegerScaling="true"
-						app:drawableStartSize="@dimen/_28sdp"
+						app:drawableStartSize="@dimen/_22sdp"
 						app:drawableEndPadding="@dimen/_1sdp" />
 
 					<ImageButton
