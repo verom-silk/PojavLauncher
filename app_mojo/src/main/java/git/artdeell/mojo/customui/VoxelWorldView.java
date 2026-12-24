@@ -35,6 +35,7 @@ public class VoxelWorldView extends View {
     private float mBlock, mDensity;
     private long mStart;
     private int mAccent, mAccentLight, mSpaceB, mSpaceC;
+    private android.graphics.Bitmap mBgImage;
     private boolean mCrown;
 
     public VoxelWorldView(Context c) { super(c); init(); }
@@ -72,6 +73,12 @@ public class VoxelWorldView extends View {
         mSpaceB = attr(R.attr.venomSpaceB, 0xFF0B0F2A);
         mSpaceC = attr(R.attr.venomSpaceC, 0xFF150B2E);
         mCrown = ThemeManager.isTechnoblade(getContext());
+        mBgImage = null;
+        if (mCrown) {
+            try {
+                mBgImage = android.graphics.BitmapFactory.decodeResource(getResources(), R.drawable.bg_technoblade);
+            } catch (Throwable ignored) {}
+        }
         int top = attr(R.attr.venomSpaceA, 0xFF05030F);
         int horizon = ColorUtils.blendARGB(mSpaceC, mAccent, 0.35f);
         mSky = new LinearGradient(0, 0, 0, h * 0.8f, new int[]{top, mSpaceB, horizon},
@@ -103,6 +110,17 @@ public class VoxelWorldView extends View {
     protected void onDraw(Canvas c) {
         int w = getWidth(), h = getHeight();
         if (w == 0 || h == 0 || mSky == null) return;
+        if (mCrown && mBgImage != null) {
+            float sc = Math.max(w / (float) mBgImage.getWidth(), h / (float) mBgImage.getHeight());
+            float dw = mBgImage.getWidth() * sc, dh = mBgImage.getHeight() * sc;
+            android.graphics.RectF dst = new android.graphics.RectF((w - dw) / 2f, (h - dh) / 2f, (w + dw) / 2f, (h + dh) / 2f);
+            mPaint.setShader(null);
+            mPaint.setAlpha(255);
+            c.drawBitmap(mBgImage, null, dst, mPaint);
+            mPaint.setColor(0x99000000);
+            c.drawRect(0, 0, w, h, mPaint);
+            return;
+        }
         float t = (System.currentTimeMillis() - mStart) / 1000f;
 
         mPaint.setShader(mSky);
