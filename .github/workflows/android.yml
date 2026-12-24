@@ -19,8 +19,11 @@ jobs:
 
       - name: Build LTW (renderer) from source
         run: |
-          git clone --depth 1 https://github.com/MojoLauncher/LTW /tmp/ltw
-          cd /tmp/ltw && chmod +x gradlew
+          git clone https://github.com/MojoLauncher/LTW /tmp/ltw
+          cd /tmp/ltw
+          # Pinned: this Mojo snapshot (2026-12-16) predates LTW's 2026-12-19+ EGL rewrite, which needs a newer glfw/mojoexec
+          git checkout 0d2adfb
+          chmod +x gradlew
           JAVA_HOME="$JAVA_HOME_11_X64" ./gradlew :ltw:assembleRelease --no-daemon -q
           mkdir -p "$GITHUB_WORKSPACE/app_mojo/libs"
           cp ltw/build/outputs/aar/ltw-release.aar "$GITHUB_WORKSPACE/app_mojo/libs/ltw-release.aar"
