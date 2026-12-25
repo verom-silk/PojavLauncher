@@ -79,7 +79,7 @@ public class FeaturesFragment extends Fragment {
                 {R.drawable.ic_tile_versions, "New installation", "Create a fresh profile", (Action) this::newInstallation},
                 {R.drawable.ic_tile_settings, "Performance", "Battery, balanced or max quality", (Action) this::performance},
                 {R.drawable.ic_tile_settings, "Controls", "Edit on-screen controls", (Action) () -> startActivity(new Intent(requireContext(), CustomControlsActivity.class))},
-                {R.drawable.ic_tile_settings, "Settings", "Renderer, RAM, Java, video", (Action) () -> open(LauncherPreferenceFragment.class, LauncherActivity.SETTING_FRAGMENT_TAG)},
+                {R.drawable.ic_tile_settings, "Settings", "Renderer, RAM, Java, video", (Action) () -> open(SettingsHubFragment.class, LauncherActivity.SETTING_FRAGMENT_TAG)},
                 {R.drawable.ic_tile_more, "More tools", "Install .jar, logs, game folder", (Action) () -> { MainMenuFragment.sShowMoreStrip = true; Tools.backToMainMenu(requireActivity()); }},
                 {R.drawable.ic_tile_more, "About", "Venom Launcher", (Action) this::about},
         };

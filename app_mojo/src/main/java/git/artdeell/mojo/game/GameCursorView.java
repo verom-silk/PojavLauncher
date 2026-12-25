@@ -39,9 +39,19 @@ public class GameCursorView extends View implements PlatformCursorImplementor {
 
     public GameCursorView(Context context, AttributeSet attrs, int defStyleAttr, int defStyleRes) {
         super(context, attrs, defStyleAttr, defStyleRes);
-        cursorDrawable = ContextCompat.getDrawable(context, R.drawable.ic_mouse_pointer);
-        assert cursorDrawable != null;
-        cursorDrawable.setBounds(0, 0, 36, 54);
+        android.content.SharedPreferences sp = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context);
+        String style = sp.getString(git.artdeell.mojo.venom.CursorStyles.PREF_STYLE, git.artdeell.mojo.venom.CursorStyles.DEFAULT_ID);
+        int tint = sp.getInt(git.artdeell.mojo.venom.CursorStyles.PREF_COLOR, git.artdeell.mojo.venom.CursorStyles.DEFAULT_COLOR);
+        git.artdeell.mojo.venom.CursorStyles.Def def = git.artdeell.mojo.venom.CursorStyles.find(style);
+        if ("arrow".equals(def.id) && tint == git.artdeell.mojo.venom.CursorStyles.DEFAULT_COLOR) {
+            cursorDrawable = ContextCompat.getDrawable(context, R.drawable.ic_mouse_pointer);
+            assert cursorDrawable != null;
+            cursorDrawable.setBounds(0, 0, 36, 54);
+        } else {
+            cursorDrawable = git.artdeell.mojo.venom.CursorStyles.make(def.id, tint);
+            if (def.centered) cursorDrawable.setBounds(-24, -24, 24, 24);
+            else cursorDrawable.setBounds(0, 0, 36, 54);
+        }
     }
 
     @Override

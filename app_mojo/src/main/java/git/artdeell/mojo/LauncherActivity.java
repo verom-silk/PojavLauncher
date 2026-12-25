@@ -93,7 +93,7 @@ public class LauncherActivity extends BaseActivity {
         if(manager.isStateSaved()) return;
         Fragment fragment = manager.findFragmentById(mFragmentView.getId());
         if(fragment instanceof MainMenuFragment){
-            Tools.swapFragment(this, LauncherPreferenceFragment.class, SETTING_FRAGMENT_TAG, null);
+            Tools.swapFragment(this, git.artdeell.mojo.fragments.SettingsHubFragment.class, SETTING_FRAGMENT_TAG, null);
         } else{
             // The setting button doubles as a home button now
             Tools.backToMainMenu(this);
@@ -343,7 +343,7 @@ public class LauncherActivity extends BaseActivity {
                 git.artdeell.mojo.fragments.ServersFragment.TAG));
         findViewById(R.id.nav_versions).setOnClickListener(v -> navTo(git.artdeell.mojo.fragments.FeaturesFragment.class,
                 git.artdeell.mojo.fragments.FeaturesFragment.TAG));
-        findViewById(R.id.nav_settings).setOnClickListener(v -> navTo(LauncherPreferenceFragment.class, SETTING_FRAGMENT_TAG));
+        findViewById(R.id.nav_settings).setOnClickListener(v -> navTo(git.artdeell.mojo.fragments.SettingsHubFragment.class, SETTING_FRAGMENT_TAG));
     }
 
     private void navTo(Class<? extends Fragment> cls, String tag) {
@@ -360,7 +360,7 @@ public class LauncherActivity extends BaseActivity {
         if (f instanceof git.artdeell.mojo.fragments.SearchModFragment) active = R.id.nav_mods;
         else if (f instanceof git.artdeell.mojo.fragments.ServersFragment) active = R.id.nav_modpacks;
         else if (f instanceof git.artdeell.mojo.fragments.FeaturesFragment) active = R.id.nav_versions;
-        else if (f instanceof LauncherPreferenceFragment) active = R.id.nav_settings;
+        else if (f instanceof LauncherPreferenceFragment || f instanceof git.artdeell.mojo.fragments.SettingsHubFragment || f instanceof git.artdeell.mojo.fragments.CursorFragment) active = R.id.nav_settings;
         else if (!(f instanceof MainMenuFragment)) active = 0;
         int on = ContextCompat.getColor(this, R.color.accent_light);
         int off = ContextCompat.getColor(this, R.color.secondary_text);
