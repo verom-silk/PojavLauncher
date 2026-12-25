@@ -17,7 +17,10 @@ public class MineEditText extends androidx.appcompat.widget.AppCompatEditText {
 	}
 
 	public void init() {
-		setBackgroundColor(Color.parseColor("#131313"));
-		setPadding(5, 5, 5, 5);
+		setBackgroundResource(git.artdeell.mojo.R.drawable.bg_input);
+		setTextColor(Color.WHITE);
+		setHintTextColor(Color.parseColor("#8A80B8"));
+		int pad = (int) (12 * getResources().getDisplayMetrics().density);
+		setPadding(pad, pad, pad, pad);
 	}
 }
