@@ -24,6 +24,26 @@ public class ThemesFragment extends Fragment {
         super(R.layout.fragment_themes);
     }
 
+    private final androidx.activity.result.ActivityResultLauncher<String> mPick =
+            registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.GetContent(), uri -> {
+                if (uri == null || !isAdded()) return;
+                try (java.io.InputStream in = requireContext().getContentResolver().openInputStream(uri)) {
+                    android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
+                    o.inSampleSize = 1;
+                    byte[] raw = org.apache.commons.io.IOUtils.toByteArray(in);
+                    android.graphics.BitmapFactory.Options b = new android.graphics.BitmapFactory.Options();
+                    b.inJustDecodeBounds = true;
+                    android.graphics.BitmapFactory.decodeByteArray(raw, 0, raw.length, b);
+                    while (b.outWidth / (o.inSampleSize * 2) >= 2000) o.inSampleSize *= 2;
+                    android.graphics.Bitmap bmp = android.graphics.BitmapFactory.decodeByteArray(raw, 0, raw.length, o);
+                    if (bmp == null) throw new java.io.IOException("Not an image");
+                    ThemeManager.saveCustomImage(requireContext(), bmp);
+                    requireActivity().recreate();
+                } catch (Exception e) {
+                    android.widget.Toast.makeText(requireContext(), "Could not use that picture: " + e.getMessage(), android.widget.Toast.LENGTH_LONG).show();
+                }
+            });
+
     private int dp(float v) {
         return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics());
     }
@@ -72,6 +92,21 @@ public class ThemesFragment extends Fragment {
                 card.addView(check, clp);
             }
 
+            if (index == ThemeManager.CUSTOM_INDEX) {
+                TextView hint = new TextView(requireContext());
+                hint.setText(ThemeManager.isCustom(requireContext()) ? "Tap to change your picture" : "Pick a picture from your gallery");
+                hint.setTextColor(0xCCFFFFFF);
+                hint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+                FrameLayout.LayoutParams hlp = new FrameLayout.LayoutParams(
+                        FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT,
+                        Gravity.BOTTOM | Gravity.START);
+                hlp.leftMargin = dp(20);
+                hlp.bottomMargin = dp(8);
+                card.addView(hint, hlp);
+                card.setOnClickListener(v -> mPick.launch("image/*"));
+                container.addView(card);
+                continue;
+            }
             card.setOnClickListener(v -> {
                 if (index == ThemeManager.getIndex(requireContext())) return;
                 ThemeManager.setIndex(requireContext(), index);

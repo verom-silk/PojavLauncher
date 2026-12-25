@@ -72,12 +72,17 @@ public class VoxelWorldView extends View {
         mAccentLight = attr(R.attr.venomAccentLight, 0xFFC4B5FD);
         mSpaceB = attr(R.attr.venomSpaceB, 0xFF0B0F2A);
         mSpaceC = attr(R.attr.venomSpaceC, 0xFF150B2E);
-        mCrown = ThemeManager.isTechnoblade(getContext());
+        mCrown = ThemeManager.isTechnoblade(getContext()) || ThemeManager.isCustom(getContext());
         mBgImage = null;
         if (mCrown) {
             try {
-                mBgImage = android.graphics.BitmapFactory.decodeResource(getResources(), R.drawable.bg_technoblade);
+                if (ThemeManager.isCustom(getContext())) {
+                    mBgImage = android.graphics.BitmapFactory.decodeFile(ThemeManager.customFile(getContext()).getAbsolutePath());
+                } else {
+                    mBgImage = android.graphics.BitmapFactory.decodeResource(getResources(), R.drawable.bg_technoblade);
+                }
             } catch (Throwable ignored) {}
+            if (mBgImage == null) mCrown = false;
         }
         int top = attr(R.attr.venomSpaceA, 0xFF05030F);
         int horizon = ColorUtils.blendARGB(mSpaceC, mAccent, 0.35f);
