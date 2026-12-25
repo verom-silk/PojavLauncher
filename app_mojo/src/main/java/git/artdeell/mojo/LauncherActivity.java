@@ -337,8 +337,8 @@ public class LauncherActivity extends BaseActivity {
     private void setupBottomNav() {
         for (int id : NAV) git.artdeell.mojo.customui.Motion.pressable(findViewById(id));
         findViewById(R.id.nav_home).setOnClickListener(v -> Tools.backToMainMenu(this));
-        findViewById(R.id.nav_mods).setOnClickListener(v -> navTo(git.artdeell.mojo.fragments.SearchModFragment.class,
-                git.artdeell.mojo.fragments.SearchModFragment.TAG));
+        findViewById(R.id.nav_mods).setOnClickListener(v -> navTo(git.artdeell.mojo.fragments.BrowseFragment.class,
+                git.artdeell.mojo.fragments.BrowseFragment.TAG));
         findViewById(R.id.nav_modpacks).setOnClickListener(v -> navTo(git.artdeell.mojo.fragments.ServersFragment.class,
                 git.artdeell.mojo.fragments.ServersFragment.TAG));
         findViewById(R.id.nav_versions).setOnClickListener(v -> navTo(git.artdeell.mojo.fragments.FeaturesFragment.class,
@@ -357,7 +357,7 @@ public class LauncherActivity extends BaseActivity {
 
     private void updateBottomNav(Fragment f) {
         int active = R.id.nav_home;
-        if (f instanceof git.artdeell.mojo.fragments.SearchModFragment) active = R.id.nav_mods;
+        if (f instanceof git.artdeell.mojo.fragments.SearchModFragment || f instanceof git.artdeell.mojo.fragments.BrowseFragment) active = R.id.nav_mods;
         else if (f instanceof git.artdeell.mojo.fragments.ServersFragment) active = R.id.nav_modpacks;
         else if (f instanceof git.artdeell.mojo.fragments.FeaturesFragment) active = R.id.nav_versions;
         else if (f instanceof LauncherPreferenceFragment || f instanceof git.artdeell.mojo.fragments.SettingsHubFragment || f instanceof git.artdeell.mojo.fragments.CursorFragment) active = R.id.nav_settings;

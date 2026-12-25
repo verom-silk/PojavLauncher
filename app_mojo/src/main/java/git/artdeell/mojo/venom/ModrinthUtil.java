@@ -77,11 +77,11 @@ public final class ModrinthUtil {
     public static void installProject(String projectId, String loader, String mc, File dir,
                                       int depth, Set<String> seen) throws Exception {
         if (!seen.add(projectId) || depth > 3) return;
-        StringBuilder url = new StringBuilder(API + "/project/" + projectId + "/version?loaders="
-                + URLEncoder.encode("[\"" + loader + "\"]", "UTF-8"));
+        StringBuilder url = new StringBuilder(API + "/project/" + projectId + "/version?include_changelog=false");
+        if (loader != null) url.append("&loaders=").append(URLEncoder.encode("[\"" + loader + "\"]", "UTF-8"));
         if (mc != null) url.append("&game_versions=").append(URLEncoder.encode("[\"" + mc + "\"]", "UTF-8"));
         JSONArray versions = new JSONArray(getString(url.toString()));
-        if (versions.length() == 0) throw new Exception("No " + loader + " " + mc + " build for " + projectId);
+        if (versions.length() == 0) throw new Exception("No build of this for " + (loader == null ? "" : loader + " ") + (mc == null ? "your version" : mc));
         JSONObject version = versions.getJSONObject(0);
         JSONArray files = version.getJSONArray("files");
         JSONObject file = files.getJSONObject(0);
