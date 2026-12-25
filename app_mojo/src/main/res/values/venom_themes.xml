@@ -107,4 +107,28 @@
         <item name="android:padding">@dimen/padding_medium</item>
         <item name="android:drawablePadding">@dimen/padding_small</item>
     </style>
+
+    <style name="VenomPref" parent="Preference.Material">
+        <item name="android:layout">@layout/pref_venom_item</item>
+    </style>
+    <style name="VenomPrefCategory" parent="Preference.Category.Material">
+        <item name="android:layout">@layout/pref_venom_category</item>
+    </style>
+    <style name="VenomPrefSwitch" parent="Preference.SwitchPreferenceCompat.Material">
+        <item name="android:layout">@layout/pref_venom_item</item>
+    </style>
+    <style name="VenomPrefDropdown" parent="Preference.DropDown.Material">
+        <item name="android:layout">@layout/pref_venom_item</item>
+    </style>
+    <style name="VenomPrefFragment" parent="PreferenceFragment.Material">
+        <item name="android:divider">@null</item>
+        <item name="allowDividerAfterLastItem">false</item>
+    </style>
+    <style name="VenomPrefTheme" parent="PreferenceThemeOverlay.v14.Material">
+        <item name="preferenceStyle">@style/VenomPref</item>
+        <item name="preferenceCategoryStyle">@style/VenomPrefCategory</item>
+        <item name="switchPreferenceCompatStyle">@style/VenomPrefSwitch</item>
+        <item name="dropdownPreferenceStyle">@style/VenomPrefDropdown</item>
+        <item name="preferenceFragmentCompatStyle">@style/VenomPrefFragment</item>
+    </style>
 </resources>
