@@ -42,7 +42,7 @@ jobs:
         run: |
           gradle :app_mojo:assembleFullDebug --no-daemon
           mkdir out
-          mv app_mojo/build/outputs/apk/full/debug/app_mojo-full-debug.apk out/app-debug.apk
+          mv app_mojo/build/outputs/apk/full/debug/app_mojo-full-debug.apk out/VenomLauncher.apk
           ls -l out
 
       - name: Publish release
@@ -50,4 +50,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete venom-v2 -y --cleanup-tag || true
-          gh release create venom-v2 out/app-debug.apk --title "Venom Launcher v2 (latest)" --notes "Venom Launcher on the MojoLauncher base. Commit ${{ github.sha }}" --prerelease
+          gh release create venom-v2 out/VenomLauncher.apk --title "Venom Launcher v2 (latest)" --notes "Venom Launcher. Commit ${{ github.sha }}" --prerelease
