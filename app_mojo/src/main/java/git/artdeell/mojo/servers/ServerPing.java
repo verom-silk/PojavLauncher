@@ -12,7 +12,7 @@ import java.net.Socket;
 public class ServerPing {
     public static class Result {
         public int online, max, pingMs;
-        public String version = "", motd = "";
+        public String version = "", motd = "", favicon = "";
     }
 
     private static void writeVarInt(DataOutputStream out, int v) throws Exception {
@@ -76,6 +76,7 @@ public class ServerPing {
             if (p != null) { r.online = p.optInt("online"); r.max = p.optInt("max"); }
             JSONObject v = o.optJSONObject("version");
             if (v != null) r.version = v.optString("name");
+            r.favicon = o.optString("favicon", "");
             Object d = o.opt("description");
             if (d instanceof JSONObject) r.motd = ((JSONObject) d).optString("text");
             else if (d != null) r.motd = d.toString();

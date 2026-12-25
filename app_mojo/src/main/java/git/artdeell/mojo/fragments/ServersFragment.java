@@ -114,6 +114,15 @@ public class ServersFragment extends Fragment {
 
         LinearLayout top = new LinearLayout(c);
         top.setGravity(Gravity.CENTER_VERTICAL);
+        final android.widget.ImageView icon = new android.widget.ImageView(c);
+        icon.setImageResource(R.drawable.ic_venom_servers);
+        icon.setColorFilter(0xFFC4B5FD);
+        icon.setPadding(VenomUi.dp(c, 10), VenomUi.dp(c, 10), VenomUi.dp(c, 10), VenomUi.dp(c, 10));
+        icon.setBackgroundResource(R.drawable.bg_pref_icon);
+        icon.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+        LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(VenomUi.dp(c, 52), VenomUi.dp(c, 52));
+        ilp.setMarginEnd(VenomUi.dp(c, 12));
+        top.addView(icon, ilp);
         LinearLayout names = new LinearLayout(c);
         names.setOrientation(LinearLayout.VERTICAL);
         TextView name = VenomUi.text(c, e.name, 16, primary, true);
@@ -137,6 +146,24 @@ public class ServersFragment extends Fragment {
             if (getActivity() == null) return;
             getActivity().runOnUiThread(() -> {
                 if (!isAdded()) return;
+                if (r != null && r.favicon.startsWith("data:image")) {
+                    try {
+                        byte[] raw = android.util.Base64.decode(r.favicon.substring(r.favicon.indexOf(',') + 1), android.util.Base64.DEFAULT);
+                        android.graphics.Bitmap bm = android.graphics.BitmapFactory.decodeByteArray(raw, 0, raw.length);
+                        if (bm != null) {
+                            icon.clearColorFilter();
+                            icon.setPadding(0, 0, 0, 0);
+                            icon.setBackground(null);
+                            icon.setClipToOutline(true);
+                            icon.setOutlineProvider(new android.view.ViewOutlineProvider() {
+                                @Override public void getOutline(View v, android.graphics.Outline o) {
+                                    o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), VenomUi.dp(v.getContext(), 12));
+                                }
+                            });
+                            icon.setImageBitmap(bm);
+                        }
+                    } catch (Exception ignored) { }
+                }
                 if (r == null) status.setText("Offline or unreachable");
                 else status.setText("● " + r.online + "/" + r.max + " players   " + r.pingMs + " ms   " + r.version
                         + (r.motd.isEmpty() ? "" : "\n" + r.motd));
