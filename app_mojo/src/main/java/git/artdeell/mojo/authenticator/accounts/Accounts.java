@@ -109,6 +109,17 @@ public class Accounts {
 				.apply();
 	}
 
+	/** Stable id of an account (its file name), safe to hand between processes. */
+	public static String idOf(Account account) {
+		return account.mSaveLocation.getName();
+	}
+
+	public static boolean selectById(String id) {
+		if (id == null || id.isEmpty() || id.contains("/") || !new File(Tools.DIR_ACCOUNT_NEW, id).exists()) return false;
+		LauncherPreferences.DEFAULT_PREF.edit().putString(PROFILE_PREF_FILE, id).apply();
+		return true;
+	}
+
 	public static void delete(Account account) {
 		boolean ignored = account.mSaveLocation.delete();
 	}

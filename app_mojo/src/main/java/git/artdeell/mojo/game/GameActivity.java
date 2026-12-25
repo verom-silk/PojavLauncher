@@ -249,8 +249,10 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
             setTitle("Venom Launcher (" + version + ")");
 
             // Menu
+            java.util.List<String> menuItems = new java.util.ArrayList<>(java.util.Arrays.asList(getResources().getStringArray(R.array.menu_ingame)));
+            menuItems.add("Switch account");
             gameActionArrayAdapter = new ArrayAdapter<>(this,
-                    android.R.layout.simple_list_item_1, getResources().getStringArray(R.array.menu_ingame));
+                    android.R.layout.simple_list_item_1, menuItems);
             gameActionClickListener = (parent, view, position, id) -> {
                 switch(position) {
                      case 0: dialogForceClose(GameActivity.this); break;
@@ -258,6 +260,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
                      case 2: dialogSendCustomKey(); break;
                      case 3: openQuickSettings(); break;
                      case 4: openCustomControls(); break;
+                     case 5: venomSwitchAccountDialog(); break;
                 }
                 drawerLayout.closeDrawers();
             };
@@ -282,6 +285,49 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
             });
         } catch (Throwable e) {
             Tools.showError(this, e, true);
+        }
+    }
+
+    /** Pick another account; the game restarts with it and rejoins the last server. */
+    private void venomSwitchAccountDialog() {
+        try {
+            git.artdeell.mojo.authenticator.accounts.Accounts all = git.artdeell.mojo.authenticator.accounts.Accounts.load();
+            if (all.accounts.size() < 2) {
+                Toast.makeText(this, "Add another account in the launcher first.", Toast.LENGTH_LONG).show();
+                return;
+            }
+            String currentId = account == null ? "" : git.artdeell.mojo.authenticator.accounts.Accounts.idOf(account);
+            String[] names = new String[all.accounts.size()];
+            for (int i = 0; i < names.length; i++) {
+                Account a = all.accounts.get(i);
+                boolean cur = git.artdeell.mojo.authenticator.accounts.Accounts.idOf(a).equals(currentId);
+                names[i] = a.username + (a.authType == git.artdeell.mojo.authenticator.AuthType.LOCAL ? "  (offline)" : "") + (cur ? "  - current" : "");
+            }
+            new AlertDialog.Builder(this).setTitle("Switch account")
+                    .setItems(names, (d, which) -> {
+                        Account pick = all.accounts.get(which);
+                        if (git.artdeell.mojo.authenticator.accounts.Accounts.idOf(pick).equals(currentId)) return;
+                        venomDoSwitch(pick);
+                    }).setNegativeButton(android.R.string.cancel, null).show();
+        } catch (Exception e) {
+            Toast.makeText(this, "Could not load accounts: " + e.getMessage(), Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void venomDoSwitch(Account pick) {
+        try {
+            String server = git.artdeell.mojo.servers.ServerJoin.lastServerFromLog();
+            if (server != null && !server.isEmpty()) git.artdeell.mojo.servers.ServerJoin.queueJoin(server);
+            java.io.FileWriter w = new java.io.FileWriter(new File(Tools.DIR_GAME_HOME, "venom_switch.txt"));
+            w.write(git.artdeell.mojo.authenticator.accounts.Accounts.idOf(pick));
+            w.close();
+            Toast.makeText(this, "Restarting as " + pick.username + "...", Toast.LENGTH_LONG).show();
+            Intent i = new Intent(this, git.artdeell.mojo.LauncherActivity.class);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(i);
+            new android.os.Handler(getMainLooper()).postDelayed(Tools::fullyExit, 500);
+        } catch (Exception e) {
+            Toast.makeText(this, "Could not switch: " + e.getMessage(), Toast.LENGTH_LONG).show();
         }
     }
 

@@ -215,6 +215,13 @@ public class LauncherActivity extends BaseActivity {
     protected void onResume() {
         super.onResume();
         new git.artdeell.mojo.servers.ServerStore(this).recordFromLog();
+        java.io.File venomSwitch = new java.io.File(Tools.DIR_GAME_HOME, "venom_switch.txt");
+        if (venomSwitch.exists()) {
+            String id = null;
+            try { id = new String(java.nio.file.Files.readAllBytes(venomSwitch.toPath()), "UTF-8").trim(); } catch (Exception ignored) {}
+            venomSwitch.delete();
+            if (Accounts.selectById(id)) ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true);
+        }
         ContextExecutor.setActivity(this);
         InstanceInstaller.postInstallCheck(this);
     }
