@@ -39,7 +39,6 @@ import git.artdeell.mojo.contracts.OpenDocumentWithExtension;
 import git.artdeell.mojo.customui.Motion;
 import git.artdeell.mojo.extra.ExtraConstants;
 import git.artdeell.mojo.extra.ExtraCore;
-import git.artdeell.mojo.friends.FriendsClient;
 import git.artdeell.mojo.instances.Instance;
 import git.artdeell.mojo.instances.Instances;
 import git.artdeell.mojo.utils.FileUtils;
@@ -56,19 +55,15 @@ public class MainMenuFragment extends Fragment {
     public static final String TAG = "MainMenuFragment";
     public static boolean sShowMoreStrip = false;
 
-    private static final long FRIENDS_REFRESH_MS = 15000;
     private static final long ACCOUNT_CHECK_MS = 3000;
 
     private mcVersionSpinner mVersionSpinner;
     private android.animation.Animator mPlayPulse;
 
     private ImageView mSkinView;
-    private TextView mUsernameView, mProfileStatusView, mFriendsMessage;
-    private LinearLayout mFriendsList;
-    private FriendsClient mFriendsClient;
+    private TextView mUsernameView, mProfileStatusView;
     private String mCurrentUsername;
     private boolean mFirstLoad = true;
-    private long mLastFriendsRefresh;
     private final Handler mHandler = new Handler(Looper.getMainLooper());
     private final Runnable mTick = new Runnable() {
         @Override
@@ -108,11 +103,6 @@ public class MainMenuFragment extends Fragment {
         mSkinView = view.findViewById(R.id.profile_skin);
         mUsernameView = view.findViewById(R.id.profile_username);
         mProfileStatusView = view.findViewById(R.id.profile_status);
-        mFriendsMessage = view.findViewById(R.id.friends_message);
-        mFriendsList = view.findViewById(R.id.friends_list);
-        view.findViewById(R.id.friends_add_button).setOnClickListener(v -> showAddFriendDialog());
-        mFriendsClient = new FriendsClient(requireContext());
-        view.findViewById(R.id.friends_title).setOnLongClickListener(v -> { showServerDialog(); return true; });
 
         view.findViewById(R.id.modpacks_card).setOnClickListener(v -> open(SearchModFragment.class, SearchModFragment.TAG));
         view.findViewById(R.id.tile_versions).setOnClickListener(v -> mVersionSpinner.performClick());
@@ -159,12 +149,12 @@ public class MainMenuFragment extends Fragment {
         for (int id : new int[]{R.id.tile_versions, R.id.tile_mods, R.id.tile_skins, R.id.tile_more, R.id.packs_card,
                 R.id.modpacks_card, R.id.themes_button, R.id.news_button, R.id.social_media_button,
                 R.id.custom_control_button, R.id.install_jar_button, R.id.share_logs_button, R.id.open_files_button,
-                R.id.play_button, R.id.friends_add_button}) {
+                R.id.play_button}) {
             Motion.pressable(view.findViewById(id));
         }
         Motion.entrance(view.findViewById(R.id.hero_card),
                 view.findViewById(R.id.tiles_row), view.findViewById(R.id.modpacks_card),
-                view.findViewById(R.id.packs_card), view.findViewById(R.id.friends_panel));
+                view.findViewById(R.id.packs_card));
         mPlayPulse = Motion.breathe(mPlayButton, 0.025f);
 
         mShareLogsButton.setOnClickListener((v) -> shareLog(requireContext()));
@@ -209,7 +199,6 @@ public class MainMenuFragment extends Fragment {
         super.onDestroyView();
         if (mPlayPulse != null) mPlayPulse.cancel();
         mHandler.removeCallbacks(mTick);
-        if (mFriendsClient != null) mFriendsClient.shutdown();
     }
 
     // ---------------------------------------------------------------- profile
@@ -228,16 +217,11 @@ public class MainMenuFragment extends Fragment {
         });
     }
 
-    private boolean isFriendsAvailable() {
-        return mCurrentUsername != null;
-    }
-
     private void checkAccount() {
         withAccount(acc -> {
             String name = acc == null ? null : acc.username;
             boolean changed = name != null ? !name.equals(mCurrentUsername) : mCurrentUsername != null;
-            if (changed || mFirstLoad) { mFirstLoad = false; applyProfile(acc); refreshFriends(); }
-            else if (System.currentTimeMillis() - mLastFriendsRefresh >= FRIENDS_REFRESH_MS) refreshFriends();
+            if (changed || mFirstLoad) { mFirstLoad = false; applyProfile(acc); }
         });
     }
 
@@ -280,134 +264,6 @@ public class MainMenuFragment extends Fragment {
                 if (isAdded() && username.equals(mCurrentUsername)) mSkinView.setImageBitmap(body);
             });
         });
-    }
-
-    // ---------------------------------------------------------------- friends
-
-    private void showFriendsMessage(int resId) {
-        mFriendsList.removeAllViews();
-        mFriendsMessage.setText(resId);
-        mFriendsMessage.setVisibility(View.VISIBLE);
-    }
-
-    private void refreshFriends() {
-        mLastFriendsRefresh = System.currentTimeMillis();
-        if (getContext() == null) return;
-        if (!isFriendsAvailable()) {
-            showFriendsMessage(R.string.friends_unavailable);
-            return;
-        }
-        final String username = mCurrentUsername;
-        mFriendsClient.refresh(username, new FriendsClient.Callback<List<FriendsClient.Friend>>() {
-            @Override
-            public void onResult(List<FriendsClient.Friend> friends) {
-                if (!isAdded() || !username.equals(mCurrentUsername)) return;
-                showFriends(friends);
-                if (!FriendsClient.isConfigured(requireContext())) {
-                    mFriendsMessage.setText(R.string.friends_not_configured);
-                    mFriendsMessage.setVisibility(View.VISIBLE);
-                }
-            }
-
-            @Override
-            public void onError(String message) {
-                if (!isAdded()) return;
-                showFriendsMessage(R.string.friends_offline_error);
-            }
-        });
-    }
-
-    private void showFriends(List<FriendsClient.Friend> friends) {
-        mFriendsList.removeAllViews();
-        if (friends.isEmpty()) {
-            mFriendsMessage.setText(R.string.friends_empty);
-            mFriendsMessage.setVisibility(View.VISIBLE);
-            return;
-        }
-        mFriendsMessage.setVisibility(View.GONE);
-        LayoutInflater inflater = LayoutInflater.from(requireContext());
-        for (FriendsClient.Friend friend : friends) {
-            View row = inflater.inflate(R.layout.item_friend, mFriendsList, false);
-            ((TextView) row.findViewById(R.id.friend_name)).setText(friend.name);
-            ((TextView) row.findViewById(R.id.friend_status))
-                    .setText(friend.online ? R.string.friends_online : R.string.friends_offline);
-            row.findViewById(R.id.friend_dot).setBackgroundResource(
-                    friend.online ? R.drawable.bg_dot_online : R.drawable.bg_dot_offline);
-            row.setOnLongClickListener(v -> {
-                confirmRemoveFriend(friend.name);
-                return true;
-            });
-            mFriendsList.addView(row);
-        }
-    }
-
-    private void showServerDialog() {
-        final EditText input = new EditText(requireContext());
-        input.setHint("https://your-friends-server.onrender.com");
-        input.setSingleLine(true);
-        if (FriendsClient.isConfigured(requireContext())) input.setText(FriendsClient.serverUrl(requireContext()));
-        new AlertDialog.Builder(requireContext())
-                .setTitle("Friends server address")
-                .setView(input)
-                .setPositiveButton(android.R.string.ok, (d, w) -> {
-                    FriendsClient.setServerUrl(requireContext(), input.getText().toString());
-                    refreshFriends();
-                })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
-    }
-
-    private void showAddFriendDialog() {
-        if (!isFriendsAvailable()) {
-            Toast.makeText(requireContext(), R.string.friends_unavailable, Toast.LENGTH_SHORT).show();
-            return;
-        }
-        final EditText input = new EditText(requireContext());
-        input.setHint(R.string.friends_add_hint);
-        input.setSingleLine(true);
-        new AlertDialog.Builder(requireContext())
-                .setTitle(R.string.friends_add)
-                .setView(input)
-                .setPositiveButton(android.R.string.ok, (d, w) -> {
-                    String friend = input.getText().toString().trim();
-                    if (friend.isEmpty()) return;
-                    mFriendsClient.addFriend(mCurrentUsername, friend, new FriendsClient.Callback<Boolean>() {
-                        @Override
-                        public void onResult(Boolean result) {
-                            if (!isAdded()) return;
-                            Toast.makeText(requireContext(), R.string.friends_added, Toast.LENGTH_SHORT).show();
-                            refreshFriends();
-                        }
-
-                        @Override
-                        public void onError(String message) {
-                            if (!isAdded()) return;
-                            Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
-                        }
-                    });
-                })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
-    }
-
-    private void confirmRemoveFriend(String friend) {
-        new AlertDialog.Builder(requireContext())
-                .setTitle(R.string.friends_remove_title)
-                .setMessage(getString(R.string.friends_remove_message, friend))
-                .setPositiveButton(R.string.global_remove, (d, w) ->
-                        mFriendsClient.removeFriend(mCurrentUsername, friend, new FriendsClient.Callback<Boolean>() {
-                            @Override
-                            public void onResult(Boolean result) {
-                                if (isAdded()) refreshFriends();
-                            }
-
-                            @Override
-                            public void onError(String message) {
-                                if (isAdded()) Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
-                            }
-                        }))
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
     }
 
     private void runInstallerWithConfirmation() {

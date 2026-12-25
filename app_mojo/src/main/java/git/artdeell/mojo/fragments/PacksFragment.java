@@ -41,7 +41,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 
-/** Pack Studio: build your own modpack, share it as a code, install packs made by friends. */
+/** Pack Studio: build your own modpack, share it as a code, install packs shared by others. */
 public class PacksFragment extends Fragment {
     public static final String TAG = "PacksFragment";
     private static final String[] LOADERS = {"fabric", "quilt", "forge"};
@@ -63,7 +63,7 @@ public class PacksFragment extends Fragment {
         sv.addView(root);
 
         root.addView(VenomUi.text(c, "Pack Studio", 24, getResources().getColor(R.color.primary_text), true));
-        TextView sub = VenomUi.text(c, "Build your own modpack, share it with one code, and let friends install it in a tap.",
+        TextView sub = VenomUi.text(c, "Build your own modpack, share it with one code, and let anyone install it in a tap.",
                 13, getResources().getColor(R.color.secondary_text), false);
         sub.setPadding(0, VenomUi.dp(c, 4), 0, VenomUi.dp(c, 12));
         root.addView(sub);

@@ -1,19 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="friends_title">Friends</string>
-    <string name="friends_add">Add friend</string>
-    <string name="friends_add_hint">Friend\'s username</string>
-    <string name="friends_empty">No friends yet. Tap + to add one.</string>
-    <string name="friends_not_configured">Presence server not set, so friends show as offline. Press and hold \"Friends\" to set the server address.</string>
-    <string name="friends_unavailable">Friends are not available for this account.</string>
-    <string name="friends_offline_error">Can\'t reach the friends server.</string>
-    <string name="friends_online">Online</string>
-    <string name="friends_offline">Offline</string>
-    <string name="friends_remove_title">Remove friend?</string>
-    <string name="friends_remove_message">Remove %1$s from your friends?</string>
-    <string name="friends_added">Friend added</string>
     <string name="profile_status_online">Online</string>
-    <string name="friends_server_url" translatable="false">https://friends.example.com</string>
     <string name="modpacks_title">Modpacks</string>
     <string name="modpacks_subtitle">Browse and install from Modrinth and CurseForge</string>
     <string name="selected_version_label">SELECTED VERSION</string>

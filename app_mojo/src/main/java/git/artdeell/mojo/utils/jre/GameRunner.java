@@ -492,7 +492,7 @@ public class GameRunner {
             clientArgs.addAll(splitAndFilterEmpty(versionInfo.minecraftArguments));
         }
         List<String> finalArgs = JSONUtils.insertJSONValueList(clientArgs, varArgMap);
-        String join = git.artdeell.mojo.friends.FriendsSync.takeJoin();
+        String join = git.artdeell.mojo.servers.ServerJoin.takeJoin();
         if (join != null && join.matches("[A-Za-z0-9_.\\-:\\[\\]]{1,100}")) {
             if (versionName != null && versionName.matches("^(1\\.(2[0-9]|[3-9][0-9])|2[6-9]|[3-9][0-9])(\\D.*)?$")) {
                 finalArgs.add("--quickPlayMultiplayer");

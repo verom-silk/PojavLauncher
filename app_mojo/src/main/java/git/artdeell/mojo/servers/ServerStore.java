@@ -11,7 +11,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import git.artdeell.mojo.Tools;
-import git.artdeell.mojo.friends.FriendsSync;
 
 /** Saved favourites and recently played multiplayer servers (all local). */
 public class ServerStore {
@@ -90,7 +89,7 @@ public class ServerStore {
             if (!log.exists()) return;
             long ts = log.lastModified();
             if (ts <= mPrefs.getLong("log_ts", 0)) return;
-            String ip = FriendsSync.lastServerFromLog();
+            String ip = ServerJoin.lastServerFromLog();
             mPrefs.edit().putLong("log_ts", ts).apply();
             if (!ip.isEmpty()) recordPlayed(ip, ts);
         } catch (Exception ignored) { }

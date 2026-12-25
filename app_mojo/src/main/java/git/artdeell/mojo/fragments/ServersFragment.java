@@ -21,7 +21,7 @@ import git.artdeell.mojo.MojoApplication;
 import git.artdeell.mojo.R;
 import git.artdeell.mojo.extra.ExtraConstants;
 import git.artdeell.mojo.extra.ExtraCore;
-import git.artdeell.mojo.friends.FriendsSync;
+import git.artdeell.mojo.servers.ServerJoin;
 import git.artdeell.mojo.servers.ServerPing;
 import git.artdeell.mojo.servers.ServerStore;
 import git.artdeell.mojo.venom.VenomUi;
@@ -151,7 +151,7 @@ public class ServersFragment extends Fragment {
 
     private void join(String ip) {
         mStore.recordPlayed(ip, System.currentTimeMillis());
-        FriendsSync.queueJoin(ip);
+        ServerJoin.queueJoin(ip);
         ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true);
     }
 

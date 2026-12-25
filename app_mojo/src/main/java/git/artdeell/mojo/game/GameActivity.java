@@ -114,19 +114,9 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     public static int mForcedPanningHeight = 0;
     public static int mImeHeight = 0;
 
-    private final android.os.Handler mFriendsHandler = new android.os.Handler(android.os.Looper.getMainLooper());
-    private final Runnable mFriendsTick = new Runnable() {
-        @Override public void run() {
-            final android.content.Context appCtx = getApplicationContext();
-            new Thread(() -> git.artdeell.mojo.friends.FriendsSync.tick(appCtx, true)).start();
-            mFriendsHandler.postDelayed(this, 20000);
-        }
-    };
-
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        mFriendsHandler.postDelayed(mFriendsTick, 15000);
         instance = Instances.loadSelectedInstance();
         account = Accounts.getCurrent();
         if(instance == null) {
@@ -373,7 +363,6 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        mFriendsHandler.removeCallbacks(mFriendsTick);
         ContextExecutor.clearActivity();
     }
 
