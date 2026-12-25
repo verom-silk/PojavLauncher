@@ -63,6 +63,24 @@ public class FriendsSync {
         }
     }
 
+    /** Last server the game connected to, even if it has since disconnected. */
+    public static String lastServerFromLog() {
+        try (RandomAccessFile f = new RandomAccessFile(new File(Tools.DIR_GAME_HOME, "latestlog.txt"), "r")) {
+            long len = f.length();
+            int n = (int) Math.min(len, 256 * 1024);
+            byte[] buf = new byte[n];
+            f.seek(len - n);
+            f.readFully(buf);
+            Matcher m = CONNECT.matcher(new String(buf, "UTF-8"));
+            String host = null, port = null;
+            while (m.find()) { host = m.group(1); port = m.group(2); }
+            if (host == null) return "";
+            return "25565".equals(port) ? host : host + ":" + port;
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
     private static void notifyInvite(Context c, String from, String server) {
         try {
             NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);

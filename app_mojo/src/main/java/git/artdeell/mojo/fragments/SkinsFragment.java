@@ -121,7 +121,10 @@ public class SkinsFragment extends Fragment {
         final String name = acc == null || acc.username == null ? "Steve" : acc.username;
         mCurrentName.setText(name);
         MojoApplication.sExecutorService.execute(() -> {
-            Bitmap bm = ModrinthUtil.getBitmap("https://mc-heads.net/body/" + name + "/200");
+            File off = new File(requireContext().getFilesDir(), "offline_skin_" + name + ".png");
+            Bitmap local = off.exists() ? BitmapFactory.decodeFile(off.getAbsolutePath()) : null;
+            Bitmap bm = SkinRender.isValid(local) ? SkinRender.front(local, 8)
+                    : ModrinthUtil.getBitmap("https://mc-heads.net/body/" + name + "/200");
             if (bm != null && getActivity() != null) getActivity().runOnUiThread(() -> mCurrentBody.setImageBitmap(bm));
         });
     }
@@ -235,11 +238,16 @@ public class SkinsFragment extends Fragment {
         Account acc = null;
         try { acc = git.artdeell.mojo.venom.VenomUi.currentAccount(); } catch (Exception ignored) { }
         if (acc == null || acc.isLocal()) {
-            new AlertDialog.Builder(c).setTitle("Microsoft account needed")
-                    .setMessage("Offline accounts have no skin on Minecraft's servers, so a skin cannot be uploaded. "
-                            + "Log in with a Microsoft account (Add account on the top bar) to apply skins. "
-                            + "Your library works with any account for previewing.")
-                    .setPositiveButton("OK", null).show();
+            final String user = acc == null || acc.username == null ? "Steve" : acc.username;
+            new AlertDialog.Builder(c).setTitle("Use skin offline")
+                    .setMessage("This account is offline, so Minecraft's servers can't store a skin. "
+                            + "Venom can still use it: the skin shows on your Home card, and it is saved for the "
+                            + "CustomSkinLoader mod, which shows it in game (Fabric, Forge or NeoForge). "
+                            + "Install that mod once from the Mods tab.")
+                    .setPositiveButton("Use this skin", (d, w) -> useOffline(f, user))
+                    .setNeutralButton("Get the mod", (d, w) -> startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
+                            Uri.parse("https://modrinth.com/mod/customskinloader"))))
+                    .setNegativeButton("Cancel", null).show();
             return;
         }
         final Account account = acc;
@@ -247,6 +255,31 @@ public class SkinsFragment extends Fragment {
         new AlertDialog.Builder(c).setTitle("Apply to " + acc.username)
                 .setItems(opts, (d, which) -> upload(account, f, which == 1 ? "slim" : "classic"))
                 .setNegativeButton("Cancel", null).show();
+    }
+
+    private void useOffline(File f, String user) {
+        try {
+            String safe = user.replaceAll("[^A-Za-z0-9_]", "_");
+            copyFile(f, new File(requireContext().getFilesDir(), "offline_skin_" + user + ".png"));
+            git.artdeell.mojo.instances.Instance inst = git.artdeell.mojo.instances.Instances.loadSelectedInstance();
+            if (inst != null) {
+                File dir = new File(inst.getGameDirectory(), "CustomSkinLoader/LocalSkin/skins");
+                dir.mkdirs();
+                copyFile(f, new File(dir, safe + ".png"));
+            }
+            Toast.makeText(requireContext(), "Skin saved for " + user, Toast.LENGTH_LONG).show();
+            loadCurrent();
+        } catch (Exception e) {
+            Toast.makeText(requireContext(), "Could not save skin: " + e.getMessage(), Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private static void copyFile(File src, File dst) throws Exception {
+        try (InputStream in = new java.io.FileInputStream(src); FileOutputStream out = new FileOutputStream(dst)) {
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+        }
     }
 
     private void upload(Account acc, File f, String variant) {

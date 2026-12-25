@@ -250,6 +250,14 @@ public class MainMenuFragment extends Fragment {
         if (mCurrentUsername == null) return;
         final String username = mCurrentUsername;
         final File cacheFile = new File(requireContext().getCacheDir(), "skin_body_" + username + ".png");
+        final File offlineSkin = new File(requireContext().getFilesDir(), "offline_skin_" + username + ".png");
+        if (offlineSkin.exists()) {
+            Bitmap sk = BitmapFactory.decodeFile(offlineSkin.getAbsolutePath());
+            if (git.artdeell.mojo.venom.SkinRender.isValid(sk)) {
+                mSkinView.setImageBitmap(git.artdeell.mojo.venom.SkinRender.front(sk, 8));
+                return;
+            }
+        }
         MojoApplication.sExecutorService.execute(() -> {
             try {
                 URL url = new URL("https://mc-heads.net/body/" + URLEncoder.encode(username, "UTF-8") + "/200");
