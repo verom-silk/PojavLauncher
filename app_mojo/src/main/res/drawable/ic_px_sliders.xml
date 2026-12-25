@@ -1,3 +1,6 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:height="120dp" android:viewportHeight="24" android:viewportWidth="24" android:width="120dp">
-<path android:fillColor="@color/icon_outline_color" android:pathData="M3,17v2h6v-2L3,17zM3,5v2h10L13,5L3,5zM13,21v-2h8v-2h-8v-2h-2v6h2zM7,9v2L3,11v2h4v2h2L9,9L7,9zM21,13v-2L11,11v2h10zM15,9h2L17,7h4L21,5h-4L17,3h-2v6z"/>
+    <!-- Venom core: hexagon ring with a fang-V and side vents -->
+    <path android:fillColor="@color/icon_outline_color" android:fillType="evenOdd" android:pathData="M12,1.5L21,6.75L21,17.25L12,22.5L3,17.25L3,6.75ZM12,4L5.2,8L5.2,16L12,20L18.8,16L18.8,8Z"/>
+    <path android:fillColor="@color/icon_outline_color" android:pathData="M7.6,8.6L10.4,8.6L12,13.1L13.6,8.6L16.4,8.6L13,16.4L11,16.4Z"/>
+    <path android:fillColor="#F472B6" android:pathData="M11.2,16.6L12.8,16.6L12,19.4Z"/>
 </vector>
