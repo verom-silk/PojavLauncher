@@ -16,6 +16,23 @@ public final class FeaturedPacks {
     private static String[] m(String slug, String title) { return new String[]{slug, title}; }
 
     public static final Def[] ALL = {
+            new Def("Venom Lite", "Best FPS on the weakest phones",
+                    "Only the six mods that matter most for FPS and RAM. Smallest download, lowest memory use, vanilla look.",
+                    new String[][]{m("sodium", "Sodium"), m("lithium", "Lithium"), m("ferrite-core", "FerriteCore"),
+                            m("modernfix", "ModernFix"), m("immediatelyfast", "ImmediatelyFast"),
+                            m("entityculling", "Entity Culling")},
+                    new String[][]{m("embeddium", "Embeddium"), m("ferrite-core", "FerriteCore"),
+                            m("modernfix", "ModernFix"), m("entityculling", "Entity Culling")}),
+            new Def("Venom Client", "Custom menu + FPS",
+                    "FancyMenu for a custom main menu (needs Fabric API, Konkrete and Melody, added for you) plus a light FPS set. "
+                            + "Uses a little more RAM than Venom Lite.",
+                    new String[][]{m("fabric-api", "Fabric API"), m("fancymenu", "FancyMenu"), m("konkrete", "Konkrete"),
+                            m("melody", "Melody"), m("sodium", "Sodium"), m("lithium", "Lithium"),
+                            m("ferrite-core", "FerriteCore"), m("immediatelyfast", "ImmediatelyFast"),
+                            m("entityculling", "Entity Culling")},
+                    new String[][]{m("fancymenu", "FancyMenu"), m("konkrete", "Konkrete"), m("melody", "Melody"),
+                            m("embeddium", "Embeddium"), m("ferrite-core", "FerriteCore"),
+                            m("entityculling", "Entity Culling")}),
             new Def("Venom FPS Boost", "Maximum FPS on any phone",
                     "Rendering, memory, entity and network optimisations. Vanilla gameplay, just much faster.",
                     new String[][]{m("sodium", "Sodium"), m("lithium", "Lithium"), m("ferrite-core", "FerriteCore"),
