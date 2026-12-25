@@ -146,7 +146,7 @@ public class ServersFragment extends Fragment {
             if (getActivity() == null) return;
             getActivity().runOnUiThread(() -> {
                 if (!isAdded()) return;
-                if (r != null && r.favicon.startsWith("data:image")) {
+                if (r != null && r.error.isEmpty() && r.favicon.startsWith("data:image")) {
                     try {
                         byte[] raw = android.util.Base64.decode(r.favicon.substring(r.favicon.indexOf(',') + 1), android.util.Base64.DEFAULT);
                         android.graphics.Bitmap bm = android.graphics.BitmapFactory.decodeByteArray(raw, 0, raw.length);
@@ -164,7 +164,7 @@ public class ServersFragment extends Fragment {
                         }
                     } catch (Exception ignored) { }
                 }
-                if (r == null) status.setText("Offline or unreachable");
+                if (r == null || !r.error.isEmpty()) status.setText("Can't ping: " + (r == null ? "unknown" : r.error) + " (Play may still work)");
                 else status.setText("● " + r.online + "/" + r.max + " players   " + r.pingMs + " ms   " + r.version
                         + (r.motd.isEmpty() ? "" : "\n" + r.motd));
             });

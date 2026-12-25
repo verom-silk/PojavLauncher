@@ -12,7 +12,7 @@ import java.net.Socket;
 public class ServerPing {
     public static class Result {
         public int online, max, pingMs;
-        public String version = "", motd = "", favicon = "";
+        public String version = "", motd = "", favicon = "", error = "";
     }
 
     private static void writeVarInt(DataOutputStream out, int v) throws Exception {
@@ -38,13 +38,53 @@ public class ServerPing {
         return new String[]{host, port};
     }
 
-    /** Blocking, 4 second timeout. Returns null if the server can't be reached. */
+    /** Minecraft SRV lookup (_minecraft._tcp) through DNS-over-HTTPS. Returns {host, port} or null. */
+    private static String[] srv(String host) {
+        try {
+            if (host.matches("[0-9.]+") || host.contains(":")) return null;
+            java.net.URL u = new java.net.URL("https://cloudflare-dns.com/dns-query?type=SRV&name=_minecraft._tcp." + host);
+            java.net.HttpURLConnection c = (java.net.HttpURLConnection) u.openConnection();
+            c.setRequestProperty("accept", "application/dns-json");
+            c.setConnectTimeout(3000);
+            c.setReadTimeout(3000);
+            if (c.getResponseCode() != 200) return null;
+            java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+            try (java.io.InputStream in = c.getInputStream()) {
+                byte[] b = new byte[2048];
+                int n;
+                while ((n = in.read(b)) > 0) bo.write(b, 0, n);
+            }
+            org.json.JSONArray ans = new JSONObject(bo.toString("UTF-8")).optJSONArray("Answer");
+            if (ans == null) return null;
+            for (int i = 0; i < ans.length(); i++) {
+                JSONObject a = ans.getJSONObject(i);
+                if (a.optInt("type") != 33) continue;
+                String[] p = a.getString("data").trim().split("\\s+");
+                if (p.length >= 4) return new String[]{p[3].replaceAll("\\.$", ""), p[2]};
+            }
+        } catch (Exception ignored) { }
+        return null;
+    }
+
+    private static Result fail(String why) {
+        Result r = new Result();
+        r.error = why;
+        return r;
+    }
+
+    
     public static Result ping(String ip) {
         String[] hp = split(ip);
         try (Socket s = new Socket()) {
             int port = Integer.parseInt(hp[1]);
-            s.connect(new InetSocketAddress(hp[0], port), 4000);
-            s.setSoTimeout(4000);
+            String connectHost = hp[0];
+            int connectPort = port;
+            if (ip.indexOf(':') < 0) {
+                String[] sr = srv(hp[0]);
+                if (sr != null) { connectHost = sr[0]; connectPort = Integer.parseInt(sr[1]); }
+            }
+            s.connect(new InetSocketAddress(connectHost, connectPort), 5000);
+            s.setSoTimeout(6000);
             DataOutputStream out = new DataOutputStream(s.getOutputStream());
             DataInputStream in = new DataInputStream(s.getInputStream());
 
@@ -82,8 +122,16 @@ public class ServerPing {
             else if (d != null) r.motd = d.toString();
             r.motd = r.motd.replaceAll("§.", "").replace('\n', ' ').trim();
             return r;
+        } catch (java.net.UnknownHostException e) {
+            return fail("address not found");
+        } catch (java.net.SocketTimeoutException e) {
+            return fail("timed out");
+        } catch (java.net.ConnectException e) {
+            return fail("connection refused");
+        } catch (java.io.EOFException e) {
+            return fail("server closed the ping");
         } catch (Exception e) {
-            return null;
+            return fail(String.valueOf(e.getClass().getSimpleName()));
         }
     }
 }
