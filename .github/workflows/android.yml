@@ -60,11 +60,27 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Build debug APK
+      - name: Build APK
+        env:
+          VENOM_KS_B64: ${{ secrets.VENOM_KS_B64 }}
+          VENOM_KS_PASS_IN: ${{ secrets.VENOM_KS_PASS }}
         run: |
-          gradle :app_mojo:assembleFullDebug --no-daemon
           mkdir out
-          mv app_mojo/build/outputs/apk/full/debug/app_mojo-full-debug.apk out/VenomLauncher.apk
+          if [ -n "$VENOM_KS_B64" ]; then
+            echo "$VENOM_KS_B64" | base64 -d > "$PWD/app_mojo/venom-release.jks"
+            export VENOM_KS_FILE="$PWD/app_mojo/venom-release.jks"
+            export VENOM_KS_PASS="$VENOM_KS_PASS_IN"
+            gradle :app_mojo:assembleFullRelease --no-daemon
+            mv app_mojo/build/outputs/apk/full/release/app_mojo-full-release.apk out/VenomLauncher.apk
+            echo "release-signed build"
+          else
+            gradle :app_mojo:assembleFullDebug --no-daemon
+            mv app_mojo/build/outputs/apk/full/debug/app_mojo-full-debug.apk out/VenomLauncher.apk
+            echo "debug build (no release key configured)"
+          fi
+          NOTES=$(git log -6 --pretty='- %s' | sed 's/"/\\"/g' | tr '\n' '|' )
+          printf '{"versionCode":%s,"versionName":"1.0.%s","notes":"%s"}' "$GITHUB_RUN_NUMBER" "$GITHUB_RUN_NUMBER" "$NOTES" > out/version.json
+          cat out/version.json
           ls -l out
 
       - name: Publish release
@@ -72,4 +88,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete venom-v2 -y --cleanup-tag || true
-          gh release create venom-v2 out/VenomLauncher.apk --title "Venom Launcher v2 (latest)" --notes "Venom Launcher. Commit ${{ github.sha }}" --prerelease
+          gh release create venom-v2 out/VenomLauncher.apk out/version.json --title "Venom Launcher v2 (latest)" --notes "Venom Launcher. Commit ${{ github.sha }}" --prerelease

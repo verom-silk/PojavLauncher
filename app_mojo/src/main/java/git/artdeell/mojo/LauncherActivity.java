@@ -179,6 +179,7 @@ public class LauncherActivity extends BaseActivity {
         getWindow().setBackgroundDrawable(null);
         bindViews();
         setupBottomNav();
+        git.artdeell.mojo.venom.UpdateChecker.check(this, false);
         mRequestPermissionLauncher = this.registerForActivityResult(
                 new ActivityResultContracts.RequestPermission(),
                 isAllowed -> {

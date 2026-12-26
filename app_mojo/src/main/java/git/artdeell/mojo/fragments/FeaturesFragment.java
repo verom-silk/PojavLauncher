@@ -105,6 +105,7 @@ public class FeaturesFragment extends Fragment {
         add(SET, R.drawable.ic_px_gamepad, "Controls", "Edit on-screen buttons", "touch buttons layout gamepad", () -> startActivity(new Intent(requireContext(), CustomControlsActivity.class)));
         add(SET, R.drawable.ic_tile_settings, "Settings", "Renderer, RAM, Java, video, controls", "graphics renderer java experimental", () -> open(SettingsHubFragment.class, LauncherActivity.SETTING_FRAGMENT_TAG));
         add(SET, R.drawable.ic_tile_more, "More tools", "Install .jar, logs, game folder", "log folder jar", () -> { MainMenuFragment.sShowMoreStrip = true; Tools.backToMainMenu(requireActivity()); });
+        add(SET, R.drawable.ic_px_file_dl, "Check for updates", "Get the newest Venom Launcher (v" + git.artdeell.mojo.venom.UpdateChecker.versionName(c) + ")", "update upgrade new version", () -> git.artdeell.mojo.venom.UpdateChecker.check(requireActivity(), true));
         add(SET, R.drawable.ic_tile_info, "About", "Venom Launcher", "credits license", this::about);
 
         render(c, "");
