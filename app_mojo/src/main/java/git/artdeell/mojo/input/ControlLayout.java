@@ -268,8 +268,6 @@ public class ControlLayout extends FrameLayout {
 		}
 	}
 
-	public boolean getModifiable() { return mModifiable; }
-
 	public void setModifiable(boolean isModifiable) {
 		if(!isModifiable && mModifiable){
 			removeEditWindow();
