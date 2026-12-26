@@ -343,6 +343,7 @@ public class LauncherActivity extends BaseActivity {
 
 
     private void setupBottomNav() {
+        if (findViewById(R.id.nav_home) == null) return; // layout without the bottom bar
         for (int id : NAV) git.artdeell.mojo.customui.Motion.pressable(findViewById(id));
         findViewById(R.id.nav_home).setOnClickListener(v -> Tools.backToMainMenu(this));
         findViewById(R.id.nav_mods).setOnClickListener(v -> navTo(git.artdeell.mojo.fragments.BrowseFragment.class,
