@@ -244,7 +244,12 @@ public class HostWorldFragment extends Fragment {
         if (mAddress == null) return;
         if (a == null) {
             mAddress.setText("");
-            mAddressHint.setText("Waiting for the game. No address yet: open your world to LAN first.");
+            String problem = HostWorld.lastProblem();
+            mAddressHint.setText(problem == null
+                    ? "Waiting for the game. No address yet: open your world to LAN first."
+                    : "e4mc reported a problem, so there is no address:\n" + problem
+                    + "\n\nThis usually means e4mc could not reach its relay. Switch Wi-Fi or mobile data, or set Private DNS "
+                    + "to dns.google (Settings, Network), then open the world to LAN again.");
             mCopy.setAlpha(0.4f);
             mCopy.setEnabled(false);
         } else {

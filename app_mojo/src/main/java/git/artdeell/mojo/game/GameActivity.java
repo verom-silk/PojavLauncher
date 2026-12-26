@@ -328,7 +328,11 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         String addr = git.artdeell.mojo.venom.HostWorld.findAddress();
         AlertDialog.Builder b = new AlertDialog.Builder(this).setTitle("Host World");
         if (addr == null) {
-            b.setMessage("No address yet. Open your world to LAN first (Esc, Open to LAN, Start LAN World). "
+            String problem = git.artdeell.mojo.venom.HostWorld.lastProblem();
+            b.setMessage(problem != null
+                    ? "e4mc reported a problem, so there is no address:\n" + problem
+                    + "\n\nTry another network (Wi-Fi or mobile data) or set Private DNS to dns.google, then open to LAN again."
+                    : "No address yet. Open your world to LAN first (Esc, Open to LAN, Start LAN World). "
                     + "This needs the e4mc mod: install it in the launcher under Features, Host World.")
                     .setPositiveButton(android.R.string.ok, null);
         } else {

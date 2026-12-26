@@ -93,6 +93,38 @@ public final class HostWorld {
         }
     }
 
+    /** e4mc's own servers (relay/broker/website) also end in .e4mc.link but are not your world's address. */
+    private static boolean isInfrastructure(String host) {
+        String first = host.substring(0, host.indexOf('.'));
+        return first.equals("broker") || first.equals("www") || first.equals("api") || first.equals("docs")
+                || first.equals("e4mc") || first.equals("relay") || first.equals("status") || host.equals("e4mc.link");
+    }
+
+    /** Last log line where e4mc reported a failure, shortened, or null. */
+    public static String lastProblem() {
+        File log = new File(Tools.DIR_GAME_HOME, "latestlog.txt");
+        if (!log.exists()) return null;
+        try (RandomAccessFile f = new RandomAccessFile(log, "r")) {
+            long len = f.length();
+            int n = (int) Math.min(len, 512 * 1024);
+            byte[] buf = new byte[n];
+            f.seek(len - n);
+            f.readFully(buf);
+            String hit = null;
+            for (String line : new String(buf, "UTF-8").split("\\r?\\n")) {
+                String l = line.toLowerCase();
+                if (l.contains("e4mc") && (l.contains("fail") || l.contains("error") || l.contains("exception")
+                        || l.contains("unable") || l.contains("refused") || l.contains("timed out"))) {
+                    hit = line.trim();
+                }
+            }
+            if (hit == null) return null;
+            return hit.length() > 180 ? hit.substring(0, 180) + "..." : hit;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     /** Newest *.e4mc.link address found in the game log, or null if there is none yet. */
     public static String findAddress() {
         File log = new File(Tools.DIR_GAME_HOME, "latestlog.txt");
@@ -105,7 +137,10 @@ public final class HostWorld {
             f.readFully(buf);
             Matcher m = ADDRESS.matcher(new String(buf, "UTF-8"));
             String last = null;
-            while (m.find()) last = m.group(1).toLowerCase();
+            while (m.find()) {
+                String a = m.group(1).toLowerCase();
+                if (!isInfrastructure(a)) last = a;
+            }
             return last;
         } catch (Exception e) {
             return null;
