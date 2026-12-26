@@ -128,14 +128,18 @@ public class FeaturesFragment extends Fragment {
             if (!cat.equals(lastCat)) {
                 TextView h = VenomUi.text(c, cat, 12, getResources().getColor(R.color.accent_light), true);
                 h.setLetterSpacing(0.12f);
-                h.setPadding(VenomUi.dp(c, 2), VenomUi.dp(c, 18), 0, 0);
+                h.setPadding(VenomUi.dp(c, 2), VenomUi.dp(c, 22), 0, VenomUi.dp(c, 6));
                 mList.addView(h);
+                View rule = new View(c);
+                rule.setBackgroundColor(0x33C084FC);
+                mList.addView(rule, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 2));
                 lastCat = cat;
                 col = 0;
             }
             if (col % 2 == 0) {
                 row = new LinearLayout(c);
                 row.setPadding(0, VenomUi.dp(c, 10), 0, 0);
+                row.setBaselineAligned(false);
                 mList.addView(row);
             }
             View card = featureCard(c, (Integer) it[1], (String) it[2], (String) it[3], (Action) it[5]);
@@ -240,15 +244,24 @@ public class FeaturesFragment extends Fragment {
         card.setFocusable(true);
         int p = VenomUi.dp(c, 12);
         card.setPadding(p, p, p, p);
-        card.setMinimumHeight(VenomUi.dp(c, 116));
+        card.setMinimumHeight(VenomUi.dp(c, 128));
+        LinearLayout chip = new LinearLayout(c);
+        chip.setBackgroundResource(R.drawable.bg_icon_chip);
+        chip.setGravity(Gravity.CENTER);
         ImageView iv = new ImageView(c);
         iv.setImageResource(icon);
-        iv.setLayoutParams(new LinearLayout.LayoutParams(VenomUi.dp(c, 28), VenomUi.dp(c, 28)));
-        card.addView(iv);
+        iv.setLayoutParams(new LinearLayout.LayoutParams(VenomUi.dp(c, 24), VenomUi.dp(c, 24)));
+        chip.addView(iv);
+        card.addView(chip, new LinearLayout.LayoutParams(VenomUi.dp(c, 42), VenomUi.dp(c, 42)));
         TextView t = VenomUi.text(c, title, 15, getResources().getColor(R.color.primary_text), true);
-        t.setPadding(0, VenomUi.dp(c, 8), 0, 0);
+        t.setPadding(0, VenomUi.dp(c, 10), 0, VenomUi.dp(c, 2));
+        t.setMaxLines(1);
+        t.setEllipsize(android.text.TextUtils.TruncateAt.END);
         card.addView(t);
-        card.addView(VenomUi.text(c, desc, 11, getResources().getColor(R.color.secondary_text), false));
+        TextView d = VenomUi.text(c, desc, 11, getResources().getColor(R.color.secondary_text), false);
+        d.setMaxLines(3);
+        d.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        card.addView(d);
         Motion.pressable(card);
         card.setOnClickListener(v -> a.run());
         return card;
