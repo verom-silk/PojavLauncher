@@ -47,7 +47,10 @@ jobs:
       - name: Build Venom Link mod
         continue-on-error: true
         run: |
-          gradle -p venom-link build --no-daemon
+          cd venom-link
+          gradle wrapper --gradle-version 9.2.1 --no-daemon -q
+          ./gradlew build --no-daemon
+          cd ..
           mkdir -p app_mojo/src/main/assets/venom
           cp venom-link/build/libs/venom-link-1.0.0.jar app_mojo/src/main/assets/venom/venom-link.jar
           ls -l app_mojo/src/main/assets/venom
