@@ -80,4 +80,17 @@ public class VenomDrawerAdapter extends ArrayAdapter<String> {
         row.addView(chev);
         return row;
     }
+
+    /** Gives a side-menu ListView the Venom look: dark panel, card rows, 260dp wide. */
+    public static void style(android.widget.ListView lv) {
+        Context c = lv.getContext();
+        lv.setBackgroundColor(0xF20D0B1A);
+        lv.setDivider(null);
+        lv.setDividerHeight(VenomUi.dp(c, 8));
+        int pad = VenomUi.dp(c, 12);
+        lv.setPadding(pad, pad, pad, pad);
+        lv.setClipToPadding(false);
+        ViewGroup.LayoutParams lp = lv.getLayoutParams();
+        if (lp != null) { lp.width = VenomUi.dp(c, 260); lv.setLayoutParams(lp); }
+    }
 }
