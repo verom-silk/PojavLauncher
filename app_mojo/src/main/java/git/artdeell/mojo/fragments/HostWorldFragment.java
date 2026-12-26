@@ -129,6 +129,27 @@ public class HostWorldFragment extends Fragment {
         LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         clp.topMargin = VenomUi.dp(c, 10);
         addr.addView(mCopy, clp);
+        TextView share = VenomUi.text(c, "SHARE ROOM CODE", 13, 0xFFFFFFFF, true);
+        share.setGravity(Gravity.CENTER);
+        share.setBackgroundResource(R.drawable.bg_tile);
+        share.setPadding(0, VenomUi.dp(c, 12), 0, VenomUi.dp(c, 12));
+        share.setOnClickListener(v -> {
+            String a = mAddress.getText().toString();
+            if (a.isEmpty() || !a.contains(".")) return;
+            String mc = null;
+            try {
+                git.artdeell.mojo.instances.Instance in = git.artdeell.mojo.instances.Instances.loadSelectedInstance();
+                if (in != null) mc = git.artdeell.mojo.venom.ProfileInfo.parse(in.versionId).mc;
+            } catch (Throwable ignored) { }
+            String code = "VENOM:" + a + (mc == null ? "" : "|" + mc);
+            String msg = "Join my Minecraft world! Address: " + a + (mc == null ? "" : " (Minecraft " + mc + ")")
+                    + "\nIn Venom Launcher: Features > Join Room, paste this code:\n" + code;
+            android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_SEND);
+            i.setType("text/plain");
+            i.putExtra(android.content.Intent.EXTRA_TEXT, msg);
+            startActivity(android.content.Intent.createChooser(i, "Share room"));
+        });
+        addr.addView(share, clp);
         mRoot.addView(addr);
 
         mInstall.setOnClickListener(v -> install());

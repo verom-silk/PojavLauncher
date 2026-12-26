@@ -343,7 +343,7 @@ public class WorldsFragment extends Fragment {
 
     // ---------------------------------------------------------------- file helpers
 
-    private static void zip(File src, File out) throws Exception {
+    public static void zip(File src, File out) throws Exception {
         try (ZipOutputStream z = new ZipOutputStream(new FileOutputStream(out))) {
             addZip(z, src, src.getName());
         }

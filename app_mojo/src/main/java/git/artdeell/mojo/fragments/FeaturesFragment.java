@@ -50,6 +50,13 @@ public class FeaturesFragment extends Fragment {
         Tools.swapFragment(requireActivity(), f, tag, null);
     }
 
+    private LinearLayout mList;
+    private final List<Object[]> mAll = new ArrayList<>();
+
+    private void add(String cat, int icon, String title, String desc, String keys, Action a) {
+        mAll.add(new Object[]{cat, icon, title, desc, (title + " " + desc + " " + keys + " " + cat).toLowerCase(), a});
+    }
+
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle b) {
@@ -62,43 +69,167 @@ public class FeaturesFragment extends Fragment {
         root.setPadding(p, p, p, p);
         sv.addView(root);
         root.addView(VenomUi.text(c, "Features", 24, getResources().getColor(R.color.primary_text), true));
-        TextView sub = VenomUi.text(c, "Everything Venom Launcher can do. Tap a card to open it.", 13,
+        TextView sub = VenomUi.text(c, "Everything Venom Launcher can do. Search or tap a card.", 13,
                 getResources().getColor(R.color.secondary_text), false);
         sub.setPadding(0, VenomUi.dp(c, 4), 0, VenomUi.dp(c, 8));
         root.addView(sub);
+        EditText search = new EditText(c);
+        search.setHint("Search: mouse, backup, crash, skin...");
+        search.setSingleLine(true);
+        search.setTextColor(getResources().getColor(R.color.primary_text));
+        search.setHintTextColor(getResources().getColor(R.color.secondary_text));
+        search.setBackgroundResource(R.drawable.bg_tile);
+        search.setPadding(VenomUi.dp(c, 14), VenomUi.dp(c, 10), VenomUi.dp(c, 14), VenomUi.dp(c, 10));
+        root.addView(search, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        mList = new LinearLayout(c);
+        mList.setOrientation(LinearLayout.VERTICAL);
+        root.addView(mList);
 
-        List<View> cards = new ArrayList<>();
+        mAll.clear();
+        String PLAY = "PLAY", GET = "GET CONTENT", WORLD = "WORLDS AND FRIENDS", FIX = "FIX AND SPEED UP", SET = "CONTROLS AND SETTINGS";
+        add(PLAY, R.drawable.ic_tile_versions, "Versions", "Pick a version on Home", "profile version", () -> Tools.backToMainMenu(requireActivity()));
+        add(PLAY, R.drawable.ic_px_zap, "New installation", "Create a fresh profile", "profile create", this::newInstallation);
+        add(PLAY, R.drawable.ic_venom_servers, "Join Room", "Paste a friend's code or address and join", "friend join code ip server", this::joinRoom);
+        add(PLAY, R.drawable.ic_px_home, "Host World", "Share your world with friends over the internet", "lan e4mc online invite", () -> open(HostWorldFragment.class, HostWorldFragment.TAG));
+        add(GET, R.drawable.ic_tile_mods, "Mods and packs", "Mods, resource packs and shaders from Modrinth", "browse download shader texture", () -> open(BrowseFragment.class, BrowseFragment.TAG));
+        add(GET, R.drawable.ic_modpack, "Modpacks", "Ready-made packs to download", "modpack", () -> open(SearchModFragment.class, SearchModFragment.TAG));
+        add(GET, R.drawable.ic_px_book, "Pack Studio", "Build and share your own pack", "venom lite fps pvp creator", () -> open(PacksFragment.class, PacksFragment.TAG));
+        add(GET, R.drawable.ic_tile_skin, "Skins", "Library, copy any player's skin", "skin cosmetic offline", () -> open(SkinsFragment.class, SkinsFragment.TAG));
+        add(GET, R.drawable.ic_tile_theme, "Themes", "Purple, Blue, Galaxy, Technoblade, your own image", "background wallpaper colour", () -> open(ThemesFragment.class, ThemesFragment.TAG));
+        add(WORLD, R.drawable.ic_px_folder, "Worlds", "Back up, import, share and manage worlds", "save map restore zip", () -> open(WorldsFragment.class, WorldsFragment.TAG));
+        add(WORLD, R.drawable.ic_px_data_import, "Auto Backup", "Back up worlds automatically when you quit", "safe protect save", this::autoBackup);
+        add(FIX, R.drawable.ic_px_speed, "Performance Tuner", "Checks your phone and sets RAM and resolution", "fps lag ram speed boost low end", () -> open(PerformanceTunerFragment.class, PerformanceTunerFragment.TAG));
+        add(FIX, R.drawable.ic_px_memory_warning, "Crash Doctor", "Explains why the game crashed and how to fix it", "error log fix closed", () -> open(CrashDoctorFragment.class, CrashDoctorFragment.TAG));
+        add(FIX, R.drawable.ic_px_sliders, "Play Stats", "Hours played and sessions", "time hours statistics", () -> open(PlayStatsFragment.class, PlayStatsFragment.TAG));
+        add(SET, R.drawable.ic_px_mouse, "Cursor and Mouse", "Cursor style, colour and size", "pointer mouse crosshair", () -> open(CursorFragment.class, "CursorFragment"));
+        add(SET, R.drawable.ic_px_gamepad, "Controls", "Edit on-screen buttons", "touch buttons layout gamepad", () -> startActivity(new Intent(requireContext(), CustomControlsActivity.class)));
+        add(SET, R.drawable.ic_tile_settings, "Settings", "Renderer, RAM, Java, video, controls", "graphics renderer java experimental", () -> open(SettingsHubFragment.class, LauncherActivity.SETTING_FRAGMENT_TAG));
+        add(SET, R.drawable.ic_tile_more, "More tools", "Install .jar, logs, game folder", "log folder jar", () -> { MainMenuFragment.sShowMoreStrip = true; Tools.backToMainMenu(requireActivity()); });
+        add(SET, R.drawable.ic_tile_info, "About", "Venom Launcher", "credits license", this::about);
+
+        render(c, "");
+        search.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int a, int b2, int c2) { }
+            @Override public void onTextChanged(CharSequence s, int a, int b2, int c2) { }
+            @Override public void afterTextChanged(android.text.Editable e) { render(c, e.toString().trim().toLowerCase()); }
+        });
+        return sv;
+    }
+
+    private void render(Context c, String q) {
+        mList.removeAllViews();
+        String lastCat = null;
         LinearLayout row = null;
-        Object[][] items = {
-                {R.drawable.ic_tile_versions, "Versions", "Pick a version on Home", (Action) () -> { Tools.backToMainMenu(requireActivity()); }},
-                {R.drawable.ic_tile_mods, "Mods", "Mods, resource packs and shaders from Modrinth", (Action) () -> open(BrowseFragment.class, BrowseFragment.TAG)},
-                {R.drawable.ic_modpack, "Modpacks", "Ready-made packs to download", (Action) () -> open(SearchModFragment.class, SearchModFragment.TAG)},
-                {R.drawable.ic_tile_mods, "Pack Studio", "Build and share your own pack", (Action) () -> open(PacksFragment.class, PacksFragment.TAG)},
-                {R.drawable.ic_tile_skin, "Skins", "Library, copy any player's skin", (Action) () -> open(SkinsFragment.class, SkinsFragment.TAG)},
-                {R.drawable.ic_venom_servers, "Host World", "Share your world with friends over the internet", (Action) () -> open(HostWorldFragment.class, HostWorldFragment.TAG)},
-                {R.drawable.ic_tile_versions, "Worlds", "Back up, import, share and manage worlds", (Action) () -> open(WorldsFragment.class, WorldsFragment.TAG)},
-                {R.drawable.ic_tile_theme, "Themes", "Purple, Blue, Galaxy, Technoblade...", (Action) () -> open(ThemesFragment.class, ThemesFragment.TAG)},
-                {R.drawable.ic_tile_versions, "New installation", "Create a fresh profile", (Action) this::newInstallation},
-                {R.drawable.ic_tile_settings, "Performance", "Battery, balanced or max quality", (Action) this::performance},
-                {R.drawable.ic_tile_settings, "Controls", "Edit on-screen controls", (Action) () -> startActivity(new Intent(requireContext(), CustomControlsActivity.class))},
-                {R.drawable.ic_tile_settings, "Settings", "Renderer, RAM, Java, video", (Action) () -> open(SettingsHubFragment.class, LauncherActivity.SETTING_FRAGMENT_TAG)},
-                {R.drawable.ic_tile_more, "More tools", "Install .jar, logs, game folder", (Action) () -> { MainMenuFragment.sShowMoreStrip = true; Tools.backToMainMenu(requireActivity()); }},
-                {R.drawable.ic_tile_more, "About", "Venom Launcher", (Action) this::about},
-        };
-        for (int i = 0; i < items.length; i++) {
-            if (i % 2 == 0) {
+        int col = 0;
+        List<View> first = new ArrayList<>();
+        for (Object[] it : mAll) {
+            if (!q.isEmpty() && !((String) it[4]).contains(q)) continue;
+            String cat = (String) it[0];
+            if (!cat.equals(lastCat)) {
+                TextView h = VenomUi.text(c, cat, 12, getResources().getColor(R.color.accent_light), true);
+                h.setLetterSpacing(0.12f);
+                h.setPadding(VenomUi.dp(c, 2), VenomUi.dp(c, 18), 0, 0);
+                mList.addView(h);
+                lastCat = cat;
+                col = 0;
+            }
+            if (col % 2 == 0) {
                 row = new LinearLayout(c);
                 row.setPadding(0, VenomUi.dp(c, 10), 0, 0);
-                root.addView(row);
+                mList.addView(row);
             }
-            View card = featureCard(c, (Integer) items[i][0], (String) items[i][1], (String) items[i][2], (Action) items[i][3]);
-            row.addView(card, VenomUi.weight(c, i % 2 == 0 ? 0 : 10));
-            cards.add(card);
+            View card = featureCard(c, (Integer) it[1], (String) it[2], (String) it[3], (Action) it[5]);
+            row.addView(card, VenomUi.weight(c, col % 2 == 0 ? 0 : 10));
+            if (first.size() < 8) first.add(card);
+            col++;
+            if (col % 2 == 1 && false) { }
         }
-        View[] first = new View[Math.min(8, cards.size())];
-        for (int i = 0; i < first.length; i++) first[i] = cards.get(i);
-        Motion.entrance(first);
-        return sv;
+        if (col % 2 == 1 && row != null) row.addView(new View(c), VenomUi.weight(c, 10));
+        if (mList.getChildCount() == 0) {
+            TextView t = VenomUi.text(c, "Nothing matches \"" + q + "\".", 14, getResources().getColor(R.color.secondary_text), false);
+            t.setPadding(0, VenomUi.dp(c, 20), 0, 0);
+            mList.addView(t);
+        } else if (q.isEmpty()) {
+            Motion.entrance(first.toArray(new View[0]));
+        }
+    }
+
+    // ------------------------------------------------------------------ join room / auto backup
+
+    private void joinRoom() {
+        Context c = requireContext();
+        LinearLayout l = new LinearLayout(c);
+        l.setOrientation(LinearLayout.VERTICAL);
+        int p = VenomUi.dp(c, 20);
+        l.setPadding(p, p / 2, p, 0);
+        TextView info = VenomUi.text(c, "Paste the room code or address your friend sent (Host World gives it to them).", 13,
+                getResources().getColor(R.color.secondary_text), false);
+        l.addView(info);
+        EditText code = new EditText(c);
+        code.setHint("VENOM:abc.e4mc.link|1.21.11");
+        code.setSingleLine(true);
+        l.addView(code);
+        new AlertDialog.Builder(c).setTitle("Join Room").setView(l)
+                .setPositiveButton("Join", (d, w) -> doJoin(code.getText().toString().trim()))
+                .setNegativeButton("Cancel", null).show();
+    }
+
+    private void doJoin(String raw) {
+        Context c = requireContext();
+        String s = raw;
+        if (s.startsWith("VENOM:")) s = s.substring(6);
+        String ver = null;
+        int bar = s.indexOf('|');
+        if (bar >= 0) { ver = s.substring(bar + 1).trim(); s = s.substring(0, bar); }
+        s = s.trim().replace("\n", " ");
+        int sp = s.lastIndexOf(' ');
+        if (sp >= 0) s = s.substring(sp + 1);
+        if (s.isEmpty() || s.contains("/")) {
+            Toast.makeText(c, "That does not look like an address.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        final String addr = s;
+        git.artdeell.mojo.instances.Instance inst = git.artdeell.mojo.instances.Instances.loadSelectedInstance();
+        String mine = inst == null ? null : git.artdeell.mojo.venom.ProfileInfo.parse(inst.versionId).mc;
+        if (ver != null && mine != null && !ver.equals(mine)) {
+            final String v2 = ver;
+            new AlertDialog.Builder(c).setTitle("Different version")
+                    .setMessage("Your friend plays " + v2 + " but your selected profile is " + mine + ". You may not be able to join. Join anyway?")
+                    .setPositiveButton("Join anyway", (d, w) -> startJoin(addr))
+                    .setNegativeButton("Cancel", null).show();
+        } else startJoin(addr);
+    }
+
+    private void startJoin(String addr) {
+        git.artdeell.mojo.servers.ServerJoin.queueJoin(addr);
+        Toast.makeText(requireContext(), "Joining " + addr + "...", Toast.LENGTH_SHORT).show();
+        ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true);
+    }
+
+    private void autoBackup() {
+        Context c = requireContext();
+        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(c);
+        LinearLayout l = new LinearLayout(c);
+        l.setOrientation(LinearLayout.VERTICAL);
+        int p = VenomUi.dp(c, 20);
+        l.setPadding(p, p / 2, p, 0);
+        android.widget.CheckBox on = new android.widget.CheckBox(c);
+        on.setText("Back up worlds when I quit the game");
+        on.setChecked(sp.getBoolean(git.artdeell.mojo.venom.VenomStats.PREF_AUTOBACKUP, true));
+        l.addView(on);
+        l.addView(VenomUi.text(c, "Keep this many backups per world:", 13, getResources().getColor(R.color.secondary_text), false));
+        Spinner keep = new Spinner(c);
+        String[] opts = {"1", "2", "3", "5", "10"};
+        keep.setAdapter(new ArrayAdapter<>(c, android.R.layout.simple_spinner_dropdown_item, opts));
+        int cur = sp.getInt(git.artdeell.mojo.venom.VenomStats.PREF_KEEP, 3);
+        for (int i = 0; i < opts.length; i++) if (Integer.parseInt(opts[i]) == cur) keep.setSelection(i);
+        l.addView(keep);
+        l.addView(VenomUi.text(c, "Only worlds you played are backed up. Backups appear in Worlds.", 12, getResources().getColor(R.color.secondary_text), false));
+        new AlertDialog.Builder(c).setTitle("Auto Backup").setView(l)
+                .setPositiveButton("Save", (d, w) -> sp.edit()
+                        .putBoolean(git.artdeell.mojo.venom.VenomStats.PREF_AUTOBACKUP, on.isChecked())
+                        .putInt(git.artdeell.mojo.venom.VenomStats.PREF_KEEP, Integer.parseInt(opts[keep.getSelectedItemPosition()])).apply())
+                .setNegativeButton("Cancel", null).show();
     }
 
     private View featureCard(Context c, int icon, String title, String desc, Action a) {
@@ -169,37 +300,6 @@ public class FeaturesFragment extends Fragment {
                     }
                     Toast.makeText(c, "Created and selected \"" + n + "\"", Toast.LENGTH_SHORT).show();
                     Tools.backToMainMenu(requireActivity());
-                })
-                .setNegativeButton("Cancel", null).show();
-    }
-
-    // ------------------------------------------------------------------ performance presets
-
-    private void performance() {
-        Context c = requireContext();
-        String[] opts = {
-                "Battery saver  (low resolution, less RAM)",
-                "Balanced  (automatic, recommended)",
-                "Max quality  (full resolution, more RAM)"};
-        new AlertDialog.Builder(c).setTitle("Performance preset")
-                .setItems(opts, (d, which) -> {
-                    SharedPreferences pref = PreferenceManager.getDefaultSharedPreferences(c);
-                    SharedPreferences.Editor ed = pref.edit();
-                    int total = Tools.getTotalDeviceMemory(c);
-                    boolean is64 = android.os.Build.SUPPORTED_64_BIT_ABIS.length > 0;
-                    if (which == 1) {
-                        ed.remove("allocation").remove("resolutionRatio");
-                    } else if (which == 0) {
-                        ed.putInt("allocation", Math.max(296, Math.min(1024, total / 4)));
-                        ed.putInt("resolutionRatio", 50);
-                    } else {
-                        int ram = Math.min(is64 ? 3072 : 1024, total / 2);
-                        ed.putInt("allocation", Math.max(296, ram));
-                        ed.putInt("resolutionRatio", 100);
-                    }
-                    ed.apply();
-                    LauncherPreferences.loadPreferences(c);
-                    Toast.makeText(c, "Applied: " + opts[which].split("  ")[0], Toast.LENGTH_SHORT).show();
                 })
                 .setNegativeButton("Cancel", null).show();
     }
