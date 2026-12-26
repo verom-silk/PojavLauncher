@@ -10,7 +10,7 @@ import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.IntegratedServer;
+import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.util.HttpUtil;
 
 public class LinkScreen extends Screen {

@@ -24,7 +24,7 @@ public class VenomLinkClient implements ClientModInitializer {
             if (screen instanceof PauseScreen || screen instanceof TitleScreen) {
                 Button b = Button.builder(Component.literal("Venom Link"), btn -> client.setScreen(new LinkScreen(screen)))
                         .bounds(width - 108, 6, 102, 20).build();
-                Screens.getWidgets(screen).add(b);
+                Screens.getButtons(screen).add(b);
             }
         });
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
