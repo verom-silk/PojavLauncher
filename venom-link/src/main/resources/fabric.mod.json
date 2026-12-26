@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "venomlink",
+  "version": "${version}",
+  "name": "Venom Link",
+  "description": "Open your world to friends and join them, from inside Venom Launcher.",
+  "authors": ["VenomSilk"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": { "client": ["venomlink.VenomLinkClient"] },
+  "depends": {
+    "fabricloader": ">=0.17.0",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "suggests": { "e4mc": "*" }
+}

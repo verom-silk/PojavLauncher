@@ -38,6 +38,14 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Build Venom Link mod
+        continue-on-error: true
+        run: |
+          JAVA_HOME="$JAVA_HOME_21_X64" gradle -p venom-link build --no-daemon
+          mkdir -p app_mojo/src/main/assets/venom
+          cp venom-link/build/libs/venom-link-1.0.0.jar app_mojo/src/main/assets/venom/venom-link.jar
+          ls -l app_mojo/src/main/assets/venom
+
       - name: Build debug APK
         run: |
           gradle :app_mojo:assembleFullDebug --no-daemon
