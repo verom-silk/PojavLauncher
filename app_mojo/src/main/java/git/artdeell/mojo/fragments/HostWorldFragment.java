@@ -34,7 +34,7 @@ public class HostWorldFragment extends Fragment {
     private final Handler mHandler = new Handler(Looper.getMainLooper());
     private LinearLayout mRoot;
     private TextView mProfile, mStatus, mAddress, mAddressHint;
-    private TextView mInstall, mCopy;
+    private TextView mInstall, mCopy, mCracked, mCrackedStatus;
     private Instance mInstance;
     private boolean mBusy;
 
@@ -82,6 +82,25 @@ public class HostWorldFragment extends Fragment {
         mInstall.setPadding(0, VenomUi.dp(c, 12), 0, VenomUi.dp(c, 12));
         setup.addView(mInstall);
         mRoot.addView(setup);
+
+        LinearLayout crack = VenomUi.card(c);
+        ((LinearLayout.LayoutParams) crack.getLayoutParams()).topMargin = VenomUi.dp(c, 12);
+        crack.addView(VenomUi.text(c, "Cracked friends", 16, primary, true));
+        TextView cwhy = VenomUi.text(c, "By default only premium accounts can join a LAN world. This adds an Online Mode switch to Open to LAN "
+                + "(Fabric profiles only). Turn Online Mode off there. Then only share the address with people you trust, "
+                + "because anyone with it can join under any name.", 12, secondary, false);
+        cwhy.setPadding(0, VenomUi.dp(c, 6), 0, VenomUi.dp(c, 8));
+        crack.addView(cwhy);
+        mCrackedStatus = VenomUi.text(c, "", 13, primary, false);
+        mCrackedStatus.setPadding(0, 0, 0, VenomUi.dp(c, 8));
+        crack.addView(mCrackedStatus);
+        mCracked = VenomUi.text(c, "INSTALL CRACKED-FRIENDS ADD-ON", 13, 0xFFFFFFFF, true);
+        mCracked.setGravity(Gravity.CENTER);
+        mCracked.setBackgroundResource(R.drawable.bg_play_button);
+        mCracked.setPadding(0, VenomUi.dp(c, 12), 0, VenomUi.dp(c, 12));
+        crack.addView(mCracked);
+        mRoot.addView(crack);
+        mCracked.setOnClickListener(v -> installCracked());
 
         LinearLayout steps = VenomUi.card(c);
         ((LinearLayout.LayoutParams) steps.getLayoutParams()).topMargin = VenomUi.dp(c, 12);
@@ -141,9 +160,14 @@ public class HostWorldFragment extends Fragment {
             Instance inst = Instances.loadSelectedInstance();
             String problem = HostWorld.problem(inst);
             boolean installed = inst != null && HostWorld.isInstalled(inst);
+            boolean crackedOn = inst != null && HostWorld.isOfflineLanInstalled(inst);
             if (!isAdded()) return;
             requireActivity().runOnUiThread(() -> {
                 mInstance = inst;
+                mCrackedStatus.setText(crackedOn ? "Add-on installed. In Open to LAN, switch Online Mode off." : "Add-on not installed.");
+                mCrackedStatus.setTextColor(crackedOn ? 0xFF86EFAC : getResources().getColor(R.color.primary_text));
+                mCracked.setText(crackedOn ? "REINSTALL / UPDATE ADD-ON" : "INSTALL CRACKED-FRIENDS ADD-ON");
+                mCracked.setVisibility(problem != null ? View.GONE : View.VISIBLE);
                 mProfile.setText(inst == null ? "No profile" : inst.name + "  -  " + ProfileInfo.parse(inst.versionId).label());
                 if (problem != null) {
                     mStatus.setText(problem);
@@ -184,6 +208,32 @@ public class HostWorldFragment extends Fragment {
                     mInstall.setText("TRY AGAIN");
                 } else {
                     Toast.makeText(requireContext(), "e4mc installed.", Toast.LENGTH_LONG).show();
+                    refreshSetup();
+                }
+            });
+        }).start();
+    }
+
+    private void installCracked() {
+        if (mBusy || mInstance == null) return;
+        mBusy = true;
+        mCracked.setText("INSTALLING...");
+        mCrackedStatus.setTextColor(getResources().getColor(R.color.primary_text));
+        mCrackedStatus.setText("Downloading OfflineLAN from Modrinth...");
+        final Instance inst = mInstance;
+        new Thread(() -> {
+            String err = null;
+            try { HostWorld.installOfflineLan(inst); } catch (Exception e) { err = e.getMessage(); }
+            String fail = err;
+            if (!isAdded()) { mBusy = false; return; }
+            requireActivity().runOnUiThread(() -> {
+                mBusy = false;
+                if (fail != null) {
+                    mCrackedStatus.setText(fail);
+                    mCrackedStatus.setTextColor(0xFFFF8A8A);
+                    mCracked.setText("TRY AGAIN");
+                } else {
+                    Toast.makeText(requireContext(), "Add-on installed.", Toast.LENGTH_LONG).show();
                     refreshSetup();
                 }
             });

@@ -45,24 +45,51 @@ public final class HostWorld {
         return false;
     }
 
+    public static final String OFFLINE_LAN = "offlinelan";
+
+    public static boolean isOfflineLanInstalled(Instance inst) {
+        File[] files = modsDir(inst).listFiles();
+        if (files == null) return false;
+        for (File f : files) {
+            String n = f.getName().toLowerCase();
+            if (n.startsWith("offlinelan") && n.endsWith(".jar")) return true;
+        }
+        return false;
+    }
+
+    /** OfflineLAN (Fabric only) adds an Online Mode switch to "Open to LAN" so cracked friends can join. */
+    public static void installOfflineLan(Instance inst) throws Exception {
+        String why = problem(inst);
+        if (why != null) throw new Exception(why);
+        ProfileInfo info = ProfileInfo.parse(inst.versionId);
+        if (!"fabric".equals(info.loader)) {
+            throw new Exception("The cracked-friends add-on (OfflineLAN) only supports Fabric. This profile uses " + info.loader + ".");
+        }
+        fetch(inst, OFFLINE_LAN, "OfflineLAN");
+    }
+
     /** Downloads the newest e4mc build for this profile (plus required libraries). Throws a readable message. */
     public static void install(Instance inst) throws Exception {
         String why = problem(inst);
         if (why != null) throw new Exception(why);
+        fetch(inst, PROJECT, "e4mc");
+    }
+
+    private static void fetch(Instance inst, String project, String label) throws Exception {
         ProfileInfo info = ProfileInfo.parse(inst.versionId);
         File dir = modsDir(inst);
         if (!dir.exists() && !dir.mkdirs()) throw new Exception("Could not create the mods folder.");
         try {
-            ModrinthUtil.installProject(PROJECT, info.loader, info.mc, dir, 0, new HashSet<>());
+            ModrinthUtil.installProject(project, info.loader, info.mc, dir, 0, new HashSet<>());
         } catch (java.net.UnknownHostException | java.net.SocketTimeoutException | java.net.ConnectException e) {
             throw new Exception("No internet connection. Check your network and try again.");
         } catch (Exception e) {
             String m = e.getMessage() == null ? "" : e.getMessage();
             if (m.startsWith("No build")) {
-                throw new Exception("e4mc has no " + info.loader + " build for Minecraft " + info.mc
+                throw new Exception(label + " has no " + info.loader + " build for Minecraft " + info.mc
                         + " yet. Try another game version or loader for hosting.");
             }
-            throw new Exception("Could not install e4mc: " + (m.isEmpty() ? e.getClass().getSimpleName() : m));
+            throw new Exception("Could not install " + label + ": " + (m.isEmpty() ? e.getClass().getSimpleName() : m));
         }
     }
 
