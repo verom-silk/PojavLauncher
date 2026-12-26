@@ -156,6 +156,9 @@ public class MainMenuFragment extends Fragment {
                 view.findViewById(R.id.tiles_row), view.findViewById(R.id.modpacks_card),
                 view.findViewById(R.id.packs_card));
         mPlayPulse = Motion.breathe(mPlayButton, 0.025f);
+        try {
+            git.artdeell.mojo.venom.HomeExtras.attach(this, (androidx.constraintlayout.widget.ConstraintLayout) view.findViewById(R.id.fragment_menu_main), view.findViewById(R.id.packs_card));
+        } catch (Throwable ignored) { }
 
         mShareLogsButton.setOnClickListener((v) -> shareLog(requireContext()));
         mOpenDirectoryButton.setOnClickListener((v)-> openGameDirectory(v.getContext()));
