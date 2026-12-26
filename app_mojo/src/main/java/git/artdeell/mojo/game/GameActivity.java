@@ -229,6 +229,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         setContentView(resId);
         bindValues();
         mControlLayout.setMenuListener(this);
+        try { git.artdeell.mojo.venom.VenomOverlay.attach(this); } catch (Throwable ignored) { }
 
         mDrawerPullButton.setOnClickListener(v -> onClickedMenu());
         drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
