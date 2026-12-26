@@ -266,7 +266,7 @@ public class HostWorldFragment extends Fragment {
         mBusy = true;
         mSess.setText("INSTALLING...");
         mSessStatus.setTextColor(getResources().getColor(R.color.primary_text));
-        mSessStatus.setText("Installing Fabric API, e4mc and Venom Link...");
+        mSessStatus.setText("Installing Fabric API and Venom Link...");
         new Thread(() -> {
             String err = null;
             try { HostWorld.installVenomLink(app, inst); } catch (Exception e) { err = e.getMessage(); }

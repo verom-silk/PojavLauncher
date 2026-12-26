@@ -35,12 +35,12 @@ public class LinkScreen extends Screen {
                 if (VenomLinkClient.address != null) {
                     minecraft.keyboardHandler.setClipboard(VenomLinkClient.address);
                     status = "Copied " + VenomLinkClient.address;
-                } else status = "No address yet. Needs the e4mc mod and a moment after opening.";
+                } else status = VenomLinkClient.tunnelStatus.isEmpty() ? "Open the world to friends first." : VenomLinkClient.tunnelStatus;
             }).bounds(x, y + 26, w, 20).build());
         } else {
             addressBox = new EditBox(font, x, y + 14, w, 20, Component.literal("Address"));
             addressBox.setMaxLength(200);
-            addressBox.setHint(Component.literal("friend address, e.g. abc.e4mc.link"));
+            addressBox.setHint(Component.literal("friend address, e.g. bore.pub:12345"));
             addRenderableWidget(addressBox);
             addRenderableWidget(Button.builder(Component.literal("Join"), b -> join())
                     .bounds(x, y + 40, w, 20).build());
@@ -54,8 +54,12 @@ public class LinkScreen extends Screen {
         if (s == null) { status = "Open a singleplayer world first."; return; }
         if (s.isPublished()) { status = "Already open to friends."; return; }
         s.setUsesAuthentication(false);
-        boolean ok = s.publishServer(s.getDefaultGameType(), false, HttpUtil.getAvailablePort());
-        status = ok ? "Open! The address appears here once e4mc connects." : "Could not open the world.";
+        int port = HttpUtil.getAvailablePort();
+        boolean ok = s.publishServer(s.getDefaultGameType(), false, port);
+        if (ok) {
+            BoreTunnel.start(port);
+            status = "Open! Making a public address...";
+        } else status = "Could not open the world.";
     }
 
     private void join() {
@@ -74,6 +78,7 @@ public class LinkScreen extends Screen {
         g.drawCenteredString(font, "Venom Link", width / 2, height / 2 - 95, 0xFFC4B5FD);
         String addr = VenomLinkClient.address;
         if (inWorld() && addr != null) g.drawCenteredString(font, "Address: " + addr, width / 2, height / 2 - 18, 0xFF86EFAC);
-        if (!status.isEmpty()) g.drawCenteredString(font, status, width / 2, height / 2 + 70, 0xFFFFFFFF);
+        String st = inWorld() && !VenomLinkClient.tunnelStatus.isEmpty() && addr == null ? VenomLinkClient.tunnelStatus : status;
+        if (!st.isEmpty()) g.drawCenteredString(font, st, width / 2, height / 2 + 70, 0xFFFFFFFF);
     }
 }
