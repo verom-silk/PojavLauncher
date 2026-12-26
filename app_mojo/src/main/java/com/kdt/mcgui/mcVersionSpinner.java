@@ -132,7 +132,7 @@ public class mcVersionSpinner extends ExtendedTextView {
                     mPopupWindow.dismiss();
                     return;
                 }
-                mPopupWindow.showAsDropDown(mcVersionSpinner.this, 0, offset);
+                mPopupWindow.showAtLocation(mcVersionSpinner.this.getRootView(), Gravity.BOTTOM, 0, VenomUiPx.dp(getContext(), 76));
                 // Post() is required for the layout inflation phase
                 post(() -> mListView.setSelection(mSelectedIndex));
             }
@@ -164,7 +164,12 @@ public class mcVersionSpinner extends ExtendedTextView {
             }
         });
 
-        mPopupWindow = new PopupWindow(mListView, MATCH_PARENT, getContext().getResources().getDimensionPixelOffset(R.dimen._184sdp));
+        android.widget.FrameLayout wrap = new android.widget.FrameLayout(getContext());
+        int m = VenomUiPx.dp(getContext(), 12);
+        wrap.setPadding(m, m, m, 0);
+        wrap.addView(mListView, new android.widget.FrameLayout.LayoutParams(MATCH_PARENT, VenomUiPx.dp(getContext(), 300)));
+        mPopupWindow = new PopupWindow(wrap, MATCH_PARENT, VenomUiPx.dp(getContext(), 312));
+        mPopupWindow.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0));
         mPopupWindow.setElevation(5);
         mPopupWindow.setClippingEnabled(false);
 
@@ -220,4 +225,8 @@ public class mcVersionSpinner extends ExtendedTextView {
             return false;
         }
     }
+}
+
+final class VenomUiPx {
+    static int dp(android.content.Context c, int v) { return git.artdeell.mojo.venom.VenomUi.dp(c, v); }
 }
