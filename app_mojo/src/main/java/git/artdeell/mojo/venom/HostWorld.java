@@ -147,65 +147,35 @@ public final class HostWorld {
         }
     }
 
-    // ---- Local Multiplayer (third-party Fabric mod, 1.21.11): Session-ID invites over e4mc.
-    // We do not ship its jar (the repo has no license). The launcher downloads it from the author's page on request.
-    private static final String LM_DIR_API = "https://api.github.com/repos/saimafzal1500-droid/local-multiplayer/contents/download";
-    private static final String LM_FALLBACK = "https://github.com/saimafzal1500-droid/local-multiplayer/raw/main/download/local-multiplayer-fabric-1.21.11-1.1.1.jar";
-
-    public static boolean isSessionModInstalled(Instance inst) {
+    // ---- Venom Link: our own in-game mod (bundled in the app), Fabric 1.21.11.
+    public static boolean isVenomLinkInstalled(Instance inst) {
         File[] files = modsDir(inst).listFiles();
         if (files == null) return false;
         for (File f : files) {
             String n = f.getName().toLowerCase();
-            if (n.startsWith("local-multiplayer") && n.endsWith(".jar")) return true;
+            if (n.startsWith("venom-link") && n.endsWith(".jar")) return true;
         }
         return false;
     }
 
-    /** Names of separately installed e4mc / Fabric API jars (the mod already bundles both). */
-    public static java.util.List<File> sessionModDuplicates(Instance inst) {
-        java.util.List<File> out = new java.util.ArrayList<>();
-        File[] files = modsDir(inst).listFiles();
-        if (files == null) return out;
-        for (File f : files) {
-            String n = f.getName().toLowerCase();
-            if (n.endsWith(".jar") && (n.startsWith("e4mc") || n.startsWith("fabric-api"))) out.add(f);
-        }
-        return out;
-    }
-
-    public static void installSessionMod(Instance inst) throws Exception {
+    public static void installVenomLink(android.content.Context ctx, Instance inst) throws Exception {
         ProfileInfo info = ProfileInfo.parse(inst.versionId);
         if (!"fabric".equals(info.loader) || !"1.21.11".equals(info.mc)) {
-            throw new Exception("Session ID mode needs a Fabric 1.21.11 profile. This profile is " + info.label() + ".");
+            throw new Exception("Venom Link needs a Fabric 1.21.11 profile. This profile is " + info.label() + ".");
         }
         File dir = modsDir(inst);
         if (!dir.exists() && !dir.mkdirs()) throw new Exception("Could not create the mods folder.");
-        String url = LM_FALLBACK, name = "local-multiplayer-fabric-1.21.11-1.1.1.jar";
-        try {
-            org.json.JSONArray arr = new org.json.JSONArray(ModrinthUtil.getString(LM_DIR_API));
-            for (int i = 0; i < arr.length(); i++) {
-                org.json.JSONObject o = arr.getJSONObject(i);
-                String n = o.optString("name");
-                if (n.endsWith(".jar") && n.contains("1.21.11") && n.compareTo(name) >= 0 && o.optString("download_url").startsWith("https://")) {
-                    name = n;
-                    url = o.getString("download_url");
-                }
-            }
-        } catch (Exception ignored) { }
-        File[] old = dir.listFiles();
-        File tmp = new File(dir, name + ".part");
-        try {
-            ModrinthUtil.download(url, tmp);
-        } catch (Exception e) {
-            tmp.delete();
-            throw new Exception("Could not download the mod (" + e.getMessage() + "). Check your internet and try again.");
+        // The mod needs Fabric API; e4mc gives the public address.
+        fetch(inst, "fabric-api", "Fabric API");
+        if (!isInstalled(inst)) install(inst);
+        try (java.io.InputStream in = ctx.getAssets().open("venom/venom-link.jar");
+             java.io.FileOutputStream out = new java.io.FileOutputStream(new File(dir, "venom-link.jar"))) {
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+        } catch (java.io.IOException e) {
+            throw new Exception("This build of the launcher does not include the Venom Link mod. Update the launcher.");
         }
-        if (old != null) for (File f : old) {
-            String n = f.getName().toLowerCase();
-            if (n.startsWith("local-multiplayer") && n.endsWith(".jar")) f.delete();
-        }
-        if (!tmp.renameTo(new File(dir, name))) throw new Exception("Could not save the mod file.");
     }
 
     /** Fabric ignores *.jar.disabled, so this is reversible. */

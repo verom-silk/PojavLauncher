@@ -104,17 +104,17 @@ public class HostWorldFragment extends Fragment {
 
         LinearLayout sess = VenomUi.card(c);
         ((LinearLayout.LayoutParams) sess.getLayoutParams()).topMargin = VenomUi.dp(c, 12);
-        sess.addView(VenomUi.text(c, "Session ID mode (optional)", 16, primary, true));
-        TextView swhy = VenomUi.text(c, "The Local Multiplayer mod by saimafzal1500-droid lets you invite friends one by one: "
-                + "you send a one-time Session ID, they paste it in the mod, you press Accept. Up to 8 players. "
-                + "Fabric 1.21.11 only, and every friend needs the mod too. While hosting, Minecraft does not check accounts, "
-                + "so only accept people you know. Venom downloads it from the author's page when you tap install.", 12, secondary, false);
+        sess.addView(VenomUi.text(c, "Venom Link (in-game button)", 16, primary, true));
+        TextView swhy = VenomUi.text(c, "Our own mod. After installing, start the game: a Venom Link button appears on the pause menu "
+                + "(top right). Tap it to open your world to friends (cracked allowed) and copy the address. "
+                + "Friends use the same button on the title screen to join. Fabric 1.21.11 only. "
+                + "Only share the address with people you trust.", 12, secondary, false);
         swhy.setPadding(0, VenomUi.dp(c, 6), 0, VenomUi.dp(c, 8));
         sess.addView(swhy);
         mSessStatus = VenomUi.text(c, "", 13, primary, false);
         mSessStatus.setPadding(0, 0, 0, VenomUi.dp(c, 8));
         sess.addView(mSessStatus);
-        mSess = VenomUi.text(c, "INSTALL LOCAL MULTIPLAYER", 13, 0xFFFFFFFF, true);
+        mSess = VenomUi.text(c, "INSTALL VENOM LINK", 13, 0xFFFFFFFF, true);
         mSess.setGravity(Gravity.CENTER);
         mSess.setBackgroundResource(R.drawable.bg_tile);
         mSess.setPadding(0, VenomUi.dp(c, 12), 0, VenomUi.dp(c, 12));
@@ -202,13 +202,13 @@ public class HostWorldFragment extends Fragment {
             String problem = HostWorld.problem(inst);
             boolean installed = inst != null && HostWorld.isInstalled(inst);
             boolean crackedOn = inst != null && HostWorld.isOfflineLanInstalled(inst);
-            boolean sessOn = inst != null && HostWorld.isSessionModInstalled(inst);
+            boolean sessOn = inst != null && HostWorld.isVenomLinkInstalled(inst);
             if (!isAdded()) return;
             requireActivity().runOnUiThread(() -> {
                 mInstance = inst;
-                mSessStatus.setText(sessOn ? "Installed. In game: Local Multiplayer (top left) > Host World." : "Not installed.");
+                mSessStatus.setText(sessOn ? "Installed. In game: Venom Link button (top right of pause menu)." : "Not installed.");
                 mSessStatus.setTextColor(sessOn ? 0xFF86EFAC : getResources().getColor(R.color.primary_text));
-                mSess.setText(sessOn ? "REINSTALL / UPDATE" : "INSTALL LOCAL MULTIPLAYER");
+                mSess.setText(sessOn ? "REINSTALL / UPDATE" : "INSTALL VENOM LINK");
                 mCrackedStatus.setText(crackedOn ? "Add-on installed. In Open to LAN, switch Online Mode off." : "Add-on not installed.");
                 mCrackedStatus.setTextColor(crackedOn ? 0xFF86EFAC : getResources().getColor(R.color.primary_text));
                 mCracked.setText(crackedOn ? "REINSTALL / UPDATE ADD-ON" : "INSTALL CRACKED-FRIENDS ADD-ON");
@@ -262,25 +262,14 @@ public class HostWorldFragment extends Fragment {
     private void installSession() {
         if (mBusy || mInstance == null) return;
         final Instance inst = mInstance;
-        final java.util.List<java.io.File> dups = HostWorld.sessionModDuplicates(inst);
-        if (dups.isEmpty()) { doInstallSession(inst, dups); return; }
-        StringBuilder names = new StringBuilder();
-        for (java.io.File f : dups) names.append("\n- ").append(f.getName());
-        new android.app.AlertDialog.Builder(requireContext()).setTitle("Duplicate mods")
-                .setMessage("The Local Multiplayer mod already contains e4mc and Fabric API. Having them separately can crash the game:" + names
-                        + "\n\nDisable these files? (They are renamed to .disabled, not deleted.)")
-                .setPositiveButton("Disable and install", (d, w) -> doInstallSession(inst, dups))
-                .setNegativeButton("Cancel", null).show();
-    }
-
-    private void doInstallSession(Instance inst, java.util.List<java.io.File> dups) {
+        final android.content.Context app = requireContext().getApplicationContext();
         mBusy = true;
         mSess.setText("INSTALLING...");
         mSessStatus.setTextColor(getResources().getColor(R.color.primary_text));
-        mSessStatus.setText("Downloading from the author's page...");
+        mSessStatus.setText("Installing Fabric API, e4mc and Venom Link...");
         new Thread(() -> {
             String err = null;
-            try { HostWorld.installSessionMod(inst); HostWorld.disableFiles(dups); } catch (Exception e) { err = e.getMessage(); }
+            try { HostWorld.installVenomLink(app, inst); } catch (Exception e) { err = e.getMessage(); }
             String fail = err;
             if (!isAdded()) { mBusy = false; return; }
             requireActivity().runOnUiThread(() -> {
