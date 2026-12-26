@@ -167,7 +167,12 @@ public final class HostWorld {
         if (!dir.exists() && !dir.mkdirs()) throw new Exception("Could not create the mods folder.");
         // The mod needs Fabric API; e4mc gives the public address.
         fetch(inst, "fabric-api", "Fabric API");
-        if (!isInstalled(inst)) install(inst);
+        // e4mc does not work on Android (its QUIC native library fails), so switch it off; Venom Link has its own tunnel.
+        File[] all = dir.listFiles();
+        if (all != null) for (File f : all) {
+            String n = f.getName().toLowerCase();
+            if (n.startsWith("e4mc") && n.endsWith(".jar")) f.renameTo(new File(f.getParentFile(), f.getName() + ".disabled"));
+        }
         try (java.io.InputStream in = ctx.getAssets().open("venom/venom-link.jar");
              java.io.FileOutputStream out = new java.io.FileOutputStream(new File(dir, "venom-link.jar"))) {
             byte[] buf = new byte[8192];
