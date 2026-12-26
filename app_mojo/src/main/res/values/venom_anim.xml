@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="VenomSideSheet" parent="@android:style/Animation.Dialog">
+        <item name="android:windowEnterAnimation">@anim/venom_slide_in_right</item>
+        <item name="android:windowExitAnimation">@anim/venom_slide_out_right</item>
+    </style>
+</resources>

@@ -26,6 +26,14 @@ public class VersionSelectorDialog {
         expandableListView.setAdapter(adapter);
         builder.setView(expandableListView);
         AlertDialog dialog = builder.show();
+        if (dialog.getWindow() != null) {
+            // slide-in side sheet instead of a box in the middle of the screen
+            float d = context.getResources().getDisplayMetrics().density;
+            dialog.getWindow().setLayout((int) (Math.min(420f, context.getResources().getDisplayMetrics().widthPixels / d * 0.85f) * d),
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT);
+            dialog.getWindow().setGravity(android.view.Gravity.END);
+            dialog.getWindow().setWindowAnimations(R.style.VenomSideSheet);
+        }
 
         expandableListView.setOnChildClickListener((parent, v1, groupPosition, childPosition, id) -> {
             String version = adapter.getChild(groupPosition, childPosition);

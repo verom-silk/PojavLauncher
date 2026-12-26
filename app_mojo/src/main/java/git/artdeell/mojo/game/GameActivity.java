@@ -194,8 +194,8 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
             return insets;
         });
 
-        ingameControlsEditorArrayAdapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_list_item_1, getResources().getStringArray(R.array.menu_customcontrol));
+        ingameControlsEditorArrayAdapter = new git.artdeell.mojo.venom.VenomDrawerAdapter(this,
+                java.util.Arrays.asList(getResources().getStringArray(R.array.menu_customcontrol)));
         ingameControlsEditorListener = (parent, view, position, id) -> {
             switch(position) {
                 case 0: mControlLayout.addControlButton(new ControlData("New")); break;
@@ -252,8 +252,15 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
             java.util.List<String> menuItems = new java.util.ArrayList<>(java.util.Arrays.asList(getResources().getStringArray(R.array.menu_ingame)));
             menuItems.add("Switch account");
             menuItems.add("Host World address");
-            gameActionArrayAdapter = new ArrayAdapter<>(this,
-                    android.R.layout.simple_list_item_1, menuItems);
+            gameActionArrayAdapter = new git.artdeell.mojo.venom.VenomDrawerAdapter(this, menuItems);
+            navDrawer.setBackgroundColor(0xF20D0B1A);
+            navDrawer.setDivider(null);
+            navDrawer.setDividerHeight(git.artdeell.mojo.venom.VenomUi.dp(this, 8));
+            int dpad = git.artdeell.mojo.venom.VenomUi.dp(this, 12);
+            navDrawer.setPadding(dpad, dpad, dpad, dpad);
+            navDrawer.setClipToPadding(false);
+            android.view.ViewGroup.LayoutParams nlp = navDrawer.getLayoutParams();
+            if (nlp != null) { nlp.width = git.artdeell.mojo.venom.VenomUi.dp(this, 260); navDrawer.setLayoutParams(nlp); }
             gameActionClickListener = (parent, view, position, id) -> {
                 switch(position) {
                      case 0: dialogForceClose(GameActivity.this); break;
