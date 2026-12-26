@@ -197,8 +197,9 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
             return insets;
         });
 
-        ingameControlsEditorArrayAdapter = new git.artdeell.mojo.venom.VenomDrawerAdapter(this,
-                java.util.Arrays.asList(getResources().getStringArray(R.array.menu_customcontrol)));
+        java.util.List<String> editorItems = new java.util.ArrayList<>(java.util.Arrays.asList(getResources().getStringArray(R.array.menu_customcontrol)));
+        editorItems.add("Add command button");
+        ingameControlsEditorArrayAdapter = new git.artdeell.mojo.venom.VenomDrawerAdapter(this, editorItems);
         ingameControlsEditorListener = (parent, view, position, id) -> {
             switch(position) {
                 case 0: mControlLayout.addControlButton(new ControlData("New")); break;
@@ -207,7 +208,8 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
                 case 3: mControlLayout.openLoadDialog(); break;
                 case 4: mControlLayout.openSaveDialog(this); break;
                 case 5: mControlLayout.openSetDefaultDialog(); break;
-                case 6: mControlLayout.openExitDialog(this);
+                case 6: mControlLayout.openExitDialog(this); break;
+                case 7: git.artdeell.mojo.venom.CommandDialog.show(this, mControlLayout); break;
             }
         };
 

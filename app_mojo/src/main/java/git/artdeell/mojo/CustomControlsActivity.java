@@ -48,7 +48,7 @@ public class CustomControlsActivity extends BaseActivity implements EditorExitab
 		mPullDrawerButton.setOnClickListener(v -> mDrawerLayout.openDrawer(mDrawerNavigationView));
 		mDrawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
 
-		mDrawerNavigationView.setAdapter(new git.artdeell.mojo.venom.VenomDrawerAdapter(this, java.util.Arrays.asList(getResources().getStringArray(R.array.menu_customcontrol_customactivity))));
+		mDrawerNavigationView.setAdapter(new git.artdeell.mojo.venom.VenomDrawerAdapter(this, cmdMenu()));
 		git.artdeell.mojo.venom.VenomDrawerAdapter.style(mDrawerNavigationView);
 		mDrawerNavigationView.setOnItemClickListener((parent, view, position, id) -> {
 			switch(position) {
@@ -58,6 +58,7 @@ public class CustomControlsActivity extends BaseActivity implements EditorExitab
 				case 3: mControlLayout.openLoadDialog(); break;
 				case 4: mControlLayout.openSaveDialog(this); break;
 				case 5: mControlLayout.openSetDefaultDialog(); break;
+				case 7: git.artdeell.mojo.venom.CommandDialog.show(this, mControlLayout); break;
 				case 6: // Saving the currently shown control
 					try {
 						Uri contentUri = DocumentsContract.buildDocumentUri(getString(R.string.storageProviderAuthorities), mControlLayout.saveToDirectory(mControlLayout.mLayoutFileName));
@@ -79,6 +80,12 @@ public class CustomControlsActivity extends BaseActivity implements EditorExitab
 			mDrawerLayout.closeDrawers();
 		});
 		mControlLayout.setModifiable(true);
+	}
+
+	private java.util.List<String> cmdMenu() {
+		java.util.List<String> l = new java.util.ArrayList<>(java.util.Arrays.asList(getResources().getStringArray(R.array.menu_customcontrol_customactivity)));
+		l.add("Add command button");
+		return l;
 	}
 
 	@Override

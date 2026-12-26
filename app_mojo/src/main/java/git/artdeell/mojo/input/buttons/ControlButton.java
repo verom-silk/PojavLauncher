@@ -139,6 +139,13 @@ public class ControlButton extends TextView implements ControlInterface {
 
     @Override
     public void handlePressed() {
+        if (getProperties().command != null && !getProperties().command.isEmpty()) {
+            if (getControlLayoutParent() != null && !getControlLayoutParent().getModifiable()) {
+                setActivated(true);
+                git.artdeell.mojo.venom.CommandRunner.run(getProperties().command);
+            }
+            return;
+        }
         if(!getProperties().isToggle){
             sendKeyPresses(true);
         }
@@ -146,6 +153,10 @@ public class ControlButton extends TextView implements ControlInterface {
 
     @Override
     public void handleReleased() {
+        if (getProperties().command != null && !getProperties().command.isEmpty()) {
+            setActivated(false);
+            return;
+        }
         if(!triggerToggle()) {
             sendKeyPresses(false);
         }

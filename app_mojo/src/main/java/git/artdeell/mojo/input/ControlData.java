@@ -64,6 +64,8 @@ public class ControlData {
     public boolean displayInGame;
     public boolean displayInMenu;
     public String bitmapTag;
+    /** Chat command script run when the button is pressed (empty = normal key button). */
+    public String command;
     private float width;         //Dp instead of Px now
     private float height;        //Dp instead of Px now
 
@@ -152,6 +154,7 @@ public class ControlData {
                 controlData.passThruEnabled,
                 controlData.bitmapTag
         );
+        this.command = controlData.command;
     }
 
     public static ControlData[] getSpecialButtons() {
