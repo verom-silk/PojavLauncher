@@ -93,6 +93,7 @@ public class FeaturesFragment extends Fragment {
         add(PLAY, R.drawable.ic_px_home, "Host World", "Share your world with friends over the internet", "lan e4mc online invite", () -> open(HostWorldFragment.class, HostWorldFragment.TAG));
         add(GET, R.drawable.ic_tile_mods, "Mods and packs", "Mods, resource packs and shaders from Modrinth", "browse download shader texture", () -> open(BrowseFragment.class, BrowseFragment.TAG));
         add(GET, R.drawable.ic_modpack, "Modpacks", "Ready-made packs to download", "modpack", () -> open(SearchModFragment.class, SearchModFragment.TAG));
+        add(GET, R.drawable.ic_modpack, "Mod Updater", "Update your mods and share your mod list", "mods update upgrade share profile code", () -> open(ModUpdaterFragment.class, ModUpdaterFragment.TAG));
         add(GET, R.drawable.ic_px_book, "Pack Studio", "Build and share your own pack", "venom lite fps pvp creator", () -> open(PacksFragment.class, PacksFragment.TAG));
         add(GET, R.drawable.ic_tile_skin, "Skins", "Library, copy any player's skin", "skin cosmetic offline", () -> open(SkinsFragment.class, SkinsFragment.TAG));
         add(GET, R.drawable.ic_tile_theme, "Themes", "Purple, Blue, Galaxy, Technoblade, your own image", "background wallpaper colour", () -> open(ThemesFragment.class, ThemesFragment.TAG));
