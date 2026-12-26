@@ -79,6 +79,12 @@ public class LinkScreen extends Screen {
         String addr = VenomLinkClient.address;
         if (inWorld() && addr != null) g.drawCenteredString(font, "Address: " + addr, width / 2, height / 2 - 18, 0xFF86EFAC);
         String st = inWorld() && !VenomLinkClient.tunnelStatus.isEmpty() && addr == null ? VenomLinkClient.tunnelStatus : status;
-        if (!st.isEmpty()) g.drawCenteredString(font, st, width / 2, height / 2 + 70, 0xFFFFFFFF);
+        if (!st.isEmpty()) {
+            int y = height / 2 + 70;
+            for (net.minecraft.util.FormattedCharSequence line : font.split(Component.literal(st), width - 40)) {
+                g.drawCenteredString(font, line, width / 2, y, 0xFFFFFFFF);
+                y += 10;
+            }
+        }
     }
 }

@@ -39,13 +39,17 @@ public final class BoreTunnel {
         if (s != null) try { s.close(); } catch (IOException ignored) { }
     }
 
+    private static String step = "starting";
+
     private static void run(int localPort) {
         try (Socket c = new Socket()) {
+            step = "connecting to " + SERVER + ":" + CONTROL_PORT;
             c.connect(new InetSocketAddress(SERVER, CONTROL_PORT), 8000);
             c.setTcpNoDelay(true);
             control = c;
             OutputStream out = c.getOutputStream();
             InputStream in = c.getInputStream();
+            step = "asking for a public port";
             send(out, "{\"Hello\":0}");
             c.setSoTimeout(8000);
             String hello = readFrame(in);
@@ -68,7 +72,9 @@ public final class BoreTunnel {
             }
         } catch (Exception e) {
             if (running) {
-                VenomLinkClient.tunnelStatus = "Tunnel failed: " + e.getMessage();
+                String m = e.getClass().getSimpleName() + (e.getMessage() == null ? "" : " " + e.getMessage());
+                VenomLinkClient.tunnelStatus = "Tunnel failed while " + step + ": " + m;
+                System.out.println("[VenomLink] " + VenomLinkClient.tunnelStatus);
                 VenomLinkClient.address = null;
             }
         } finally {
