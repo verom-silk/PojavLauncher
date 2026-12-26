@@ -1,0 +1,207 @@
+package git.artdeell.mojo.fragments;
+
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.graphics.Typeface;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.Gravity;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+
+import git.artdeell.mojo.R;
+import git.artdeell.mojo.instances.Instance;
+import git.artdeell.mojo.instances.Instances;
+import git.artdeell.mojo.venom.HostWorld;
+import git.artdeell.mojo.venom.ProfileInfo;
+import git.artdeell.mojo.venom.VenomUi;
+
+/** Host World: one-tap e4mc install and a copyable public address once the world is open to LAN. */
+public class HostWorldFragment extends Fragment {
+    public static final String TAG = "HostWorldFragment";
+
+    private final Handler mHandler = new Handler(Looper.getMainLooper());
+    private LinearLayout mRoot;
+    private TextView mProfile, mStatus, mAddress, mAddressHint;
+    private TextView mInstall, mCopy;
+    private Instance mInstance;
+    private boolean mBusy;
+
+    private final Runnable mPoll = new Runnable() {
+        @Override public void run() {
+            if (!isAdded()) return;
+            new Thread(() -> {
+                String a = HostWorld.findAddress();
+                if (isAdded()) requireActivity().runOnUiThread(() -> showAddress(a));
+            }).start();
+            mHandler.postDelayed(this, 2000);
+        }
+    };
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle b) {
+        Context c = requireContext();
+        ScrollView sv = new ScrollView(c);
+        sv.setFillViewport(true);
+        mRoot = new LinearLayout(c);
+        mRoot.setOrientation(LinearLayout.VERTICAL);
+        int p = VenomUi.dp(c, 16);
+        mRoot.setPadding(p, p, p, p);
+        sv.addView(mRoot);
+
+        int primary = getResources().getColor(R.color.primary_text);
+        int secondary = getResources().getColor(R.color.secondary_text);
+        mRoot.addView(VenomUi.text(c, "Host World", 24, primary, true));
+        TextView sub = VenomUi.text(c, "Let friends join your single-player world over the internet.", 13, secondary, false);
+        sub.setPadding(0, VenomUi.dp(c, 4), 0, VenomUi.dp(c, 10));
+        mRoot.addView(sub);
+
+        LinearLayout setup = VenomUi.card(c);
+        setup.addView(VenomUi.text(c, "1. Set up", 16, primary, true));
+        mProfile = VenomUi.text(c, "", 12, secondary, false);
+        mProfile.setPadding(0, VenomUi.dp(c, 4), 0, 0);
+        setup.addView(mProfile);
+        mStatus = VenomUi.text(c, "", 13, primary, false);
+        mStatus.setPadding(0, VenomUi.dp(c, 8), 0, VenomUi.dp(c, 8));
+        setup.addView(mStatus);
+        mInstall = VenomUi.text(c, "INSTALL E4MC", 13, 0xFFFFFFFF, true);
+        mInstall.setGravity(Gravity.CENTER);
+        mInstall.setBackgroundResource(R.drawable.bg_play_button);
+        mInstall.setPadding(0, VenomUi.dp(c, 12), 0, VenomUi.dp(c, 12));
+        setup.addView(mInstall);
+        mRoot.addView(setup);
+
+        LinearLayout steps = VenomUi.card(c);
+        ((LinearLayout.LayoutParams) steps.getLayoutParams()).topMargin = VenomUi.dp(c, 12);
+        steps.addView(VenomUi.text(c, "2. Start hosting", 16, primary, true));
+        TextView how = VenomUi.text(c, "Start the game with this profile and open your world. "
+                + "Press Esc and choose Open to LAN, then Start LAN World. e4mc then creates a public address. "
+                + "It shows up below, and in the game menu under Host World address.", 13, secondary, false);
+        how.setPadding(0, VenomUi.dp(c, 6), 0, 0);
+        steps.addView(how);
+        mRoot.addView(steps);
+
+        LinearLayout addr = VenomUi.card(c);
+        ((LinearLayout.LayoutParams) addr.getLayoutParams()).topMargin = VenomUi.dp(c, 12);
+        addr.addView(VenomUi.text(c, "3. Share the address", 16, primary, true));
+        mAddress = VenomUi.text(c, "", 18, 0xFFC4B5FD, true);
+        mAddress.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        mAddress.setTextIsSelectable(true);
+        mAddress.setPadding(0, VenomUi.dp(c, 10), 0, VenomUi.dp(c, 4));
+        addr.addView(mAddress);
+        mAddressHint = VenomUi.text(c, "", 12, secondary, false);
+        addr.addView(mAddressHint);
+        mCopy = VenomUi.text(c, "COPY ADDRESS", 13, 0xFFFFFFFF, true);
+        mCopy.setGravity(Gravity.CENTER);
+        mCopy.setBackgroundResource(R.drawable.bg_play_button);
+        mCopy.setPadding(0, VenomUi.dp(c, 12), 0, VenomUi.dp(c, 12));
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        clp.topMargin = VenomUi.dp(c, 10);
+        addr.addView(mCopy, clp);
+        mRoot.addView(addr);
+
+        mInstall.setOnClickListener(v -> install());
+        mCopy.setOnClickListener(v -> {
+            String a = mAddress.getText().toString();
+            if (a.isEmpty()) return;
+            ((ClipboardManager) requireContext().getSystemService(Context.CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("e4mc address", a));
+            Toast.makeText(requireContext(), "Copied " + a, Toast.LENGTH_SHORT).show();
+        });
+        showAddress(null);
+        return sv;
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        refreshSetup();
+        mHandler.post(mPoll);
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        mHandler.removeCallbacks(mPoll);
+    }
+
+    private void refreshSetup() {
+        new Thread(() -> {
+            Instance inst = Instances.loadSelectedInstance();
+            String problem = HostWorld.problem(inst);
+            boolean installed = inst != null && HostWorld.isInstalled(inst);
+            if (!isAdded()) return;
+            requireActivity().runOnUiThread(() -> {
+                mInstance = inst;
+                mProfile.setText(inst == null ? "No profile" : inst.name + "  -  " + ProfileInfo.parse(inst.versionId).label());
+                if (problem != null) {
+                    mStatus.setText(problem);
+                    mStatus.setTextColor(0xFFFF8A8A);
+                    mInstall.setVisibility(View.GONE);
+                } else if (installed) {
+                    mStatus.setText("e4mc is installed in this profile. You are ready to host.");
+                    mStatus.setTextColor(0xFF86EFAC);
+                    mInstall.setVisibility(View.VISIBLE);
+                    mInstall.setText("REINSTALL / UPDATE E4MC");
+                } else {
+                    mStatus.setText("e4mc is not installed in this profile yet.");
+                    mStatus.setTextColor(getResources().getColor(R.color.primary_text));
+                    mInstall.setVisibility(View.VISIBLE);
+                    mInstall.setText("INSTALL E4MC");
+                }
+            });
+        }).start();
+    }
+
+    private void install() {
+        if (mBusy || mInstance == null) return;
+        mBusy = true;
+        mInstall.setText("INSTALLING...");
+        mStatus.setTextColor(getResources().getColor(R.color.primary_text));
+        mStatus.setText("Downloading e4mc from Modrinth...");
+        final Instance inst = mInstance;
+        new Thread(() -> {
+            String err = null;
+            try { HostWorld.install(inst); } catch (Exception e) { err = e.getMessage(); }
+            String fail = err;
+            if (!isAdded()) { mBusy = false; return; }
+            requireActivity().runOnUiThread(() -> {
+                mBusy = false;
+                if (fail != null) {
+                    mStatus.setText(fail);
+                    mStatus.setTextColor(0xFFFF8A8A);
+                    mInstall.setText("TRY AGAIN");
+                } else {
+                    Toast.makeText(requireContext(), "e4mc installed.", Toast.LENGTH_LONG).show();
+                    refreshSetup();
+                }
+            });
+        }).start();
+    }
+
+    private void showAddress(@Nullable String a) {
+        if (mAddress == null) return;
+        if (a == null) {
+            mAddress.setText("");
+            mAddressHint.setText("Waiting for the game. No address yet: open your world to LAN first.");
+            mCopy.setAlpha(0.4f);
+            mCopy.setEnabled(false);
+        } else {
+            mAddress.setText(a);
+            mAddressHint.setText("Friends add this as a server address in Multiplayer.");
+            mCopy.setAlpha(1f);
+            mCopy.setEnabled(true);
+        }
+    }
+}

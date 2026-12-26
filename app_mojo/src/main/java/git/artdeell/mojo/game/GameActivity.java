@@ -251,6 +251,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
             // Menu
             java.util.List<String> menuItems = new java.util.ArrayList<>(java.util.Arrays.asList(getResources().getStringArray(R.array.menu_ingame)));
             menuItems.add("Switch account");
+            menuItems.add("Host World address");
             gameActionArrayAdapter = new ArrayAdapter<>(this,
                     android.R.layout.simple_list_item_1, menuItems);
             gameActionClickListener = (parent, view, position, id) -> {
@@ -261,6 +262,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
                      case 3: openQuickSettings(); break;
                      case 4: openCustomControls(); break;
                      case 5: venomSwitchAccountDialog(); break;
+                     case 6: venomHostWorldDialog(); break;
                 }
                 drawerLayout.closeDrawers();
             };
@@ -312,6 +314,24 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         } catch (Exception e) {
             Toast.makeText(this, "Could not load accounts: " + e.getMessage(), Toast.LENGTH_LONG).show();
         }
+    }
+
+    /** Shows the public e4mc address of the world that is open to LAN, with a Copy button. */
+    private void venomHostWorldDialog() {
+        String addr = git.artdeell.mojo.venom.HostWorld.findAddress();
+        AlertDialog.Builder b = new AlertDialog.Builder(this).setTitle("Host World");
+        if (addr == null) {
+            b.setMessage("No address yet. Open your world to LAN first (Esc, Open to LAN, Start LAN World). "
+                    + "This needs the e4mc mod: install it in the launcher under Features, Host World.")
+                    .setPositiveButton(android.R.string.ok, null);
+        } else {
+            b.setMessage(addr).setPositiveButton("Copy", (d, w) -> {
+                android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                cm.setPrimaryClip(android.content.ClipData.newPlainText("e4mc address", addr));
+                Toast.makeText(this, "Copied " + addr, Toast.LENGTH_SHORT).show();
+            }).setNegativeButton(android.R.string.cancel, null);
+        }
+        b.show();
     }
 
     private void venomDoSwitch(Account pick) {

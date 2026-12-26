@@ -75,6 +75,7 @@ public class FeaturesFragment extends Fragment {
                 {R.drawable.ic_modpack, "Modpacks", "Ready-made packs to download", (Action) () -> open(SearchModFragment.class, SearchModFragment.TAG)},
                 {R.drawable.ic_tile_mods, "Pack Studio", "Build and share your own pack", (Action) () -> open(PacksFragment.class, PacksFragment.TAG)},
                 {R.drawable.ic_tile_skin, "Skins", "Library, copy any player's skin", (Action) () -> open(SkinsFragment.class, SkinsFragment.TAG)},
+                {R.drawable.ic_venom_servers, "Host World", "Share your world with friends over the internet", (Action) () -> open(HostWorldFragment.class, HostWorldFragment.TAG)},
                 {R.drawable.ic_tile_versions, "Worlds", "Back up, import, share and manage worlds", (Action) () -> open(WorldsFragment.class, WorldsFragment.TAG)},
                 {R.drawable.ic_tile_theme, "Themes", "Purple, Blue, Galaxy, Technoblade...", (Action) () -> open(ThemesFragment.class, ThemesFragment.TAG)},
                 {R.drawable.ic_tile_versions, "New installation", "Create a fresh profile", (Action) this::newInstallation},
