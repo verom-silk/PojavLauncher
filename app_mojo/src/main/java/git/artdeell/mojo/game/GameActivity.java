@@ -122,6 +122,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         if (instance != null) {
             try { git.artdeell.mojo.venom.VenomStats.begin(instance.name == null ? "" : instance.name, instance.getGameDirectory()); } catch (Throwable ignored) { }
         }
+        if (instance != null) git.artdeell.mojo.venom.HostWorld.refreshVenomLink(this, instance);
         if(instance == null) {
             Toast.makeText(this, R.string.instance_dir_missing, Toast.LENGTH_LONG).show();
             finish();

@@ -183,6 +183,33 @@ public final class HostWorld {
         }
     }
 
+    /** Keeps an already-installed Venom Link in step with the launcher: replaces an old jar and switches e4mc off. */
+    public static void refreshVenomLink(android.content.Context ctx, Instance inst) {
+        try {
+            if (!isVenomLinkInstalled(inst)) return;
+            File dir = modsDir(inst);
+            File[] all = dir.listFiles();
+            if (all != null) for (File f : all) {
+                String n = f.getName().toLowerCase();
+                if (n.startsWith("e4mc") && n.endsWith(".jar")) f.renameTo(new File(f.getParentFile(), f.getName() + ".disabled"));
+            }
+            java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+            try (java.io.InputStream in = ctx.getAssets().open("venom/venom-link.jar")) {
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = in.read(buf)) > 0) bytes.write(buf, 0, n);
+            }
+            File target = new File(dir, "venom-link.jar");
+            if (all != null) for (File f : all) {
+                String n = f.getName().toLowerCase();
+                if (n.startsWith("venom-link") && n.endsWith(".jar") && !f.equals(target)) f.delete();
+            }
+            if (!target.exists() || target.length() != bytes.size()) {
+                try (java.io.FileOutputStream out = new java.io.FileOutputStream(target)) { bytes.writeTo(out); }
+            }
+        } catch (Throwable ignored) { }
+    }
+
     /** Fabric ignores *.jar.disabled, so this is reversible. */
     public static void disableFiles(java.util.List<File> files) {
         for (File f : files) f.renameTo(new File(f.getParentFile(), f.getName() + ".disabled"));
