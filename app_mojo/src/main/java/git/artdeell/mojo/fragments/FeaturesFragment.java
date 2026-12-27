@@ -90,16 +90,11 @@ public class FeaturesFragment extends Fragment {
         add(PLAY, R.drawable.ic_tile_versions, "Versions", "Pick a version on Home", "profile version", () -> Tools.backToMainMenu(requireActivity()));
         add(PLAY, R.drawable.ic_px_zap, "New installation", "Create a fresh profile", "profile create", this::newInstallation);
         add(PLAY, R.drawable.ic_venom_servers, "Join Room", "Paste a friend's code or address and join", "friend join code ip server", this::joinRoom);
-        add(PLAY, R.drawable.ic_px_home, "Host World", "Share your world with friends over the internet", "lan e4mc online invite", () -> open(HostWorldFragment.class, HostWorldFragment.TAG));
+        add(PLAY, R.drawable.ic_px_home, "Host World", "Invite friends into your world over the internet", "lan online invite friends venom link host", () -> open(HostWorldFragment.class, HostWorldFragment.TAG));
         add(GET, R.drawable.ic_tile_mods, "Mods and packs", "Mods, resource packs and shaders from Modrinth", "browse download shader texture", () -> open(BrowseFragment.class, BrowseFragment.TAG));
         add(GET, R.drawable.ic_modpack, "Modpacks", "Ready-made packs to download", "modpack", () -> open(SearchModFragment.class, SearchModFragment.TAG));
         add(GET, R.drawable.ic_modpack, "Mod Updater", "Update your mods and share your mod list", "mods update upgrade share profile code", () -> open(ModUpdaterFragment.class, ModUpdaterFragment.TAG));
         add(GET, R.drawable.ic_px_book, "Skin Studio", "Paint your own skin", "skin paint draw editor pixel", () -> open(SkinStudioFragment.class, SkinStudioFragment.TAG));
-        add(SET, R.drawable.ic_px_file_dl, "In-game overlay", "RAM, battery and clock while playing", "overlay hud fps ram battery clock", () -> {
-            boolean on = !git.artdeell.mojo.venom.VenomOverlay.enabled(c);
-            git.artdeell.mojo.venom.VenomOverlay.set(c, on);
-            android.widget.Toast.makeText(c, "In-game overlay " + (on ? "ON" : "OFF") + " (applies next launch)", android.widget.Toast.LENGTH_LONG).show();
-        });
         add(GET, R.drawable.ic_px_book, "Pack Studio", "Build and share your own pack", "venom lite fps pvp creator", () -> open(PacksFragment.class, PacksFragment.TAG));
         add(GET, R.drawable.ic_tile_skin, "Skins", "Library, copy any player's skin", "skin cosmetic offline", () -> open(SkinsFragment.class, SkinsFragment.TAG));
         add(GET, R.drawable.ic_tile_theme, "Themes", "Purple, Blue, Galaxy, Technoblade, your own image", "background wallpaper colour", () -> open(ThemesFragment.class, ThemesFragment.TAG));
@@ -178,7 +173,7 @@ public class FeaturesFragment extends Fragment {
                 getResources().getColor(R.color.secondary_text), false);
         l.addView(info);
         EditText code = new EditText(c);
-        code.setHint("VENOM:abc.e4mc.link|1.21.11");
+        code.setHint("abc.a.pinggy.link:12345");
         code.setSingleLine(true);
         l.addView(code);
         new AlertDialog.Builder(c).setTitle("Join Room").setView(l)

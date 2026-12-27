@@ -230,7 +230,6 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         setContentView(resId);
         bindValues();
         mControlLayout.setMenuListener(this);
-        try { git.artdeell.mojo.venom.VenomOverlay.attach(this); } catch (Throwable ignored) { }
 
         mDrawerPullButton.setOnClickListener(v -> onClickedMenu());
         drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
@@ -258,7 +257,6 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
             // Menu
             java.util.List<String> menuItems = new java.util.ArrayList<>(java.util.Arrays.asList(getResources().getStringArray(R.array.menu_ingame)));
             menuItems.add("Switch account");
-            menuItems.add("Host World address");
             gameActionArrayAdapter = new git.artdeell.mojo.venom.VenomDrawerAdapter(this, menuItems);
             navDrawer.setBackgroundColor(0xF20D0B1A);
             navDrawer.setDivider(null);
@@ -276,7 +274,6 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
                      case 3: openQuickSettings(); break;
                      case 4: openCustomControls(); break;
                      case 5: venomSwitchAccountDialog(); break;
-                     case 6: venomHostWorldDialog(); break;
                 }
                 drawerLayout.closeDrawers();
             };
@@ -328,28 +325,6 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         } catch (Exception e) {
             Toast.makeText(this, "Could not load accounts: " + e.getMessage(), Toast.LENGTH_LONG).show();
         }
-    }
-
-    /** Shows the public e4mc address of the world that is open to LAN, with a Copy button. */
-    private void venomHostWorldDialog() {
-        String addr = git.artdeell.mojo.venom.HostWorld.findAddress();
-        AlertDialog.Builder b = new AlertDialog.Builder(this).setTitle("Host World");
-        if (addr == null) {
-            String problem = git.artdeell.mojo.venom.HostWorld.lastProblem();
-            b.setMessage(problem != null
-                    ? "e4mc reported a problem, so there is no address:\n" + problem
-                    + "\n\nTry another network (Wi-Fi or mobile data) or set Private DNS to dns.google, then open to LAN again."
-                    : "No address yet. Open your world to LAN first (Esc, Open to LAN, Start LAN World). "
-                    + "This needs the e4mc mod: install it in the launcher under Features, Host World.")
-                    .setPositiveButton(android.R.string.ok, null);
-        } else {
-            b.setMessage(addr).setPositiveButton("Copy", (d, w) -> {
-                android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-                cm.setPrimaryClip(android.content.ClipData.newPlainText("e4mc address", addr));
-                Toast.makeText(this, "Copied " + addr, Toast.LENGTH_SHORT).show();
-            }).setNegativeButton(android.R.string.cancel, null);
-        }
-        b.show();
     }
 
     private void venomDoSwitch(Account pick) {
