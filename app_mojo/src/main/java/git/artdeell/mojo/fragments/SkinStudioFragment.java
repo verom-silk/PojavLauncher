@@ -126,7 +126,8 @@ public class SkinStudioFragment extends Fragment {
                 dir.mkdirs();
                 copy(own, new File(dir, safe + ".png"));
             }
-            Toast.makeText(c, "Saved for " + user + ". In game it needs the CustomSkinLoader mod.", Toast.LENGTH_LONG).show();
+            Toast.makeText(c, "Saved for " + user, Toast.LENGTH_SHORT).show();
+            git.artdeell.mojo.venom.SkinMod.offerInstall(requireActivity());
         } catch (Exception e) {
             Toast.makeText(c, "Could not save: " + e.getMessage(), Toast.LENGTH_LONG).show();
         }

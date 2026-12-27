@@ -268,6 +268,7 @@ public class SkinsFragment extends Fragment {
                 copyFile(f, new File(dir, safe + ".png"));
             }
             Toast.makeText(requireContext(), "Skin saved for " + user, Toast.LENGTH_LONG).show();
+            git.artdeell.mojo.venom.SkinMod.offerInstall(requireActivity());
             loadCurrent();
         } catch (Exception e) {
             Toast.makeText(requireContext(), "Could not save skin: " + e.getMessage(), Toast.LENGTH_LONG).show();
