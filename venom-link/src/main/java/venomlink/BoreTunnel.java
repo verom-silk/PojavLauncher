@@ -45,11 +45,15 @@ public final class BoreTunnel {
     /** Resolves the server with the phone's DNS first; if that fails, asks a public DNS-over-HTTPS service by IP. */
     private static java.net.InetAddress serverIp() throws IOException {
         if (cachedIp != null) return cachedIp;
+        cachedIp = resolve(SERVER);
+        return cachedIp;
+    }
+
+    static java.net.InetAddress resolve(String host) throws IOException {
         try {
-            cachedIp = java.net.InetAddress.getByName(SERVER);
-            return cachedIp;
+            return java.net.InetAddress.getByName(host);
         } catch (java.net.UnknownHostException first) {
-            String[] urls = {"https://1.1.1.1/dns-query?name=" + SERVER + "&type=A", "https://8.8.8.8/resolve?name=" + SERVER + "&type=A"};
+            String[] urls = {"https://1.1.1.1/dns-query?name=" + host + "&type=A", "https://8.8.8.8/resolve?name=" + host + "&type=A"};
             for (String u : urls) {
                 try {
                     java.net.HttpURLConnection h = (java.net.HttpURLConnection) new java.net.URL(u).openConnection();
@@ -63,10 +67,7 @@ public final class BoreTunnel {
                         while ((n = in.read(buf)) > 0) b.write(buf, 0, n);
                     }
                     java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"data\"\\s*:\\s*\"(\\d+\\.\\d+\\.\\d+\\.\\d+)\"").matcher(b.toString("UTF-8"));
-                    if (m.find()) {
-                        cachedIp = java.net.InetAddress.getByName(m.group(1));
-                        return cachedIp;
-                    }
+                    if (m.find()) return java.net.InetAddress.getByName(m.group(1));
                 } catch (Exception ignored) { }
             }
             throw first;

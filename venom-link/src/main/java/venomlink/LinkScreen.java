@@ -40,7 +40,7 @@ public class LinkScreen extends Screen {
         } else {
             addressBox = new EditBox(font, x, y + 14, w, 20, Component.literal("Address"));
             addressBox.setMaxLength(200);
-            addressBox.setHint(Component.literal("friend address, e.g. bore.pub:12345"));
+            addressBox.setHint(Component.literal("friend address, e.g. abc.a.pinggy.link:12345"));
             addRenderableWidget(addressBox);
             addRenderableWidget(Button.builder(Component.literal("Join"), b -> join())
                     .bounds(x, y + 40, w, 20).build());
@@ -57,7 +57,7 @@ public class LinkScreen extends Screen {
         int port = HttpUtil.getAvailablePort();
         boolean ok = s.publishServer(s.getDefaultGameType(), false, port);
         if (ok) {
-            BoreTunnel.start(port);
+            PinggyTunnel.start(port);
             status = "Open! Making a public address...";
         } else status = "Could not open the world.";
     }

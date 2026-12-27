@@ -5,13 +5,17 @@ plugins {
 version = '1.0.0'
 group = 'venomlink'
 
-repositories { }
+repositories {
+    mavenCentral()
+}
 
 dependencies {
     minecraft "com.mojang:minecraft:1.21.11"
     mappings loom.officialMojangMappings()
     modImplementation "net.fabricmc:fabric-loader:0.18.1"
     modImplementation "net.fabricmc.fabric-api:fabric-api:0.139.3+1.21.11"
+    implementation "com.github.mwiede:jsch:0.2.20"
+    include "com.github.mwiede:jsch:0.2.20"
 }
 
 processResources {

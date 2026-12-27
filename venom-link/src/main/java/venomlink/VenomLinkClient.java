@@ -24,7 +24,7 @@ public class VenomLinkClient implements ClientModInitializer {
                 Screens.getButtons(screen).add(b);
             }
         });
-        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> BoreTunnel.stop());
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> PinggyTunnel.stop());
     }
 
     public static Minecraft mc() { return Minecraft.getInstance(); }
