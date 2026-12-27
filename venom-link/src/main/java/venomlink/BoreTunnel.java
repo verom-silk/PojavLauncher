@@ -39,12 +39,46 @@ public final class BoreTunnel {
         if (s != null) try { s.close(); } catch (IOException ignored) { }
     }
 
+
+    private static volatile java.net.InetAddress cachedIp;
+
+    /** Resolves the server with the phone's DNS first; if that fails, asks a public DNS-over-HTTPS service by IP. */
+    private static java.net.InetAddress serverIp() throws IOException {
+        if (cachedIp != null) return cachedIp;
+        try {
+            cachedIp = java.net.InetAddress.getByName(SERVER);
+            return cachedIp;
+        } catch (java.net.UnknownHostException first) {
+            String[] urls = {"https://1.1.1.1/dns-query?name=" + SERVER + "&type=A", "https://8.8.8.8/resolve?name=" + SERVER + "&type=A"};
+            for (String u : urls) {
+                try {
+                    java.net.HttpURLConnection h = (java.net.HttpURLConnection) new java.net.URL(u).openConnection();
+                    h.setConnectTimeout(5000);
+                    h.setReadTimeout(5000);
+                    h.setRequestProperty("Accept", "application/dns-json");
+                    ByteArrayOutputStream b = new ByteArrayOutputStream();
+                    try (InputStream in = h.getInputStream()) {
+                        byte[] buf = new byte[2048];
+                        int n;
+                        while ((n = in.read(buf)) > 0) b.write(buf, 0, n);
+                    }
+                    java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"data\"\\s*:\\s*\"(\\d+\\.\\d+\\.\\d+\\.\\d+)\"").matcher(b.toString("UTF-8"));
+                    if (m.find()) {
+                        cachedIp = java.net.InetAddress.getByName(m.group(1));
+                        return cachedIp;
+                    }
+                } catch (Exception ignored) { }
+            }
+            throw first;
+        }
+    }
+
     private static String step = "starting";
 
     private static void run(int localPort) {
         try (Socket c = new Socket()) {
             step = "connecting to " + SERVER + ":" + CONTROL_PORT;
-            c.connect(new InetSocketAddress(SERVER, CONTROL_PORT), 8000);
+            c.connect(new InetSocketAddress(serverIp(), CONTROL_PORT), 8000);
             c.setTcpNoDelay(true);
             control = c;
             OutputStream out = c.getOutputStream();
@@ -86,7 +120,7 @@ public final class BoreTunnel {
         Thread t = new Thread(() -> {
             try {
                 Socket remote = new Socket();
-                remote.connect(new InetSocketAddress(SERVER, CONTROL_PORT), 8000);
+                remote.connect(new InetSocketAddress(serverIp(), CONTROL_PORT), 8000);
                 remote.setTcpNoDelay(true);
                 send(remote.getOutputStream(), "{\"Accept\":\"" + id + "\"}");
                 Socket local = new Socket("127.0.0.1", localPort);
