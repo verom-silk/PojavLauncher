@@ -29,16 +29,12 @@ public final class CommandRunner {
                         catch (NumberFormatException ignored) { }
                         continue;
                     }
-                    String rest = line;
-                    if (line.startsWith("/")) {
-                        CallbackBridge.sendKeyPress(LwjglGlfwKeycode.GLFW_KEY_SLASH);
-                        rest = line.substring(1);
-                    } else {
-                        CallbackBridge.sendKeyPress(LwjglGlfwKeycode.GLFW_KEY_T);
-                    }
-                    Thread.sleep(180);
-                    if (!rest.isEmpty()) PLATFORM.sendBulkUnicodeEvent(rest, 0);
-                    Thread.sleep(120);
+                    // T opens chat if it is closed and does nothing if chat is already open;
+                    // the whole line (with its leading slash) is then typed as text.
+                    CallbackBridge.sendKeyPress(LwjglGlfwKeycode.GLFW_KEY_T);
+                    Thread.sleep(400);
+                    PLATFORM.sendBulkUnicodeEvent(line, 0);
+                    Thread.sleep(200);
                     CallbackBridge.sendKeyPress(LwjglGlfwKeycode.GLFW_KEY_ENTER);
                     Thread.sleep(200);
                 }
