@@ -57,8 +57,10 @@ public class LinkScreen extends Screen {
         int port = HttpUtil.getAvailablePort();
         boolean ok = s.publishServer(s.getDefaultGameType(), false, port);
         if (ok) {
+            // Make sure publishing did not switch Mojang login checks back on, otherwise cracked friends get "Invalid session".
+            s.setUsesAuthentication(false);
             PinggyTunnel.start(port);
-            status = "Open! Making a public address...";
+            status = "Open! Making a public address... Cracked friends: " + (s.usesAuthentication() ? "BLOCKED (login check is on)" : "allowed");
         } else status = "Could not open the world.";
     }
 
