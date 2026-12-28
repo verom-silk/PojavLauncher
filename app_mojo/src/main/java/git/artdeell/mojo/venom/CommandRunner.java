@@ -14,6 +14,13 @@ public final class CommandRunner {
 
     private CommandRunner() { }
 
+    /** Holds the key for a moment, like a finger would; an instant press and release can be missed by the game. */
+    private static void tap(int key) throws InterruptedException {
+        PLATFORM.sendKeyEvent(key, true, CallbackBridge.getCurrentMods());
+        Thread.sleep(90);
+        PLATFORM.sendKeyEvent(key, false, CallbackBridge.getCurrentMods());
+    }
+
     public static void run(String script) {
         if (script == null || script.trim().isEmpty() || sRunning) return;
         final String[] lines = script.split("\\r?\\n");
@@ -31,11 +38,11 @@ public final class CommandRunner {
                     }
                     // T opens chat if it is closed and does nothing if chat is already open;
                     // the whole line (with its leading slash) is then typed as text.
-                    CallbackBridge.sendKeyPress(LwjglGlfwKeycode.GLFW_KEY_T);
+                    tap(LwjglGlfwKeycode.GLFW_KEY_T);
                     Thread.sleep(400);
                     PLATFORM.sendBulkUnicodeEvent(line, 0);
                     Thread.sleep(200);
-                    CallbackBridge.sendKeyPress(LwjglGlfwKeycode.GLFW_KEY_ENTER);
+                    tap(LwjglGlfwKeycode.GLFW_KEY_ENTER);
                     Thread.sleep(200);
                 }
             } catch (Exception ignored) {
