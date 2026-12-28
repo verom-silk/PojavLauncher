@@ -3,7 +3,6 @@ package git.artdeell.mojo.venom;
 import static git.artdeell.mojo.game.platform.Platform.PLATFORM;
 
 import git.artdeell.mojo.CallbackBridge;
-import git.artdeell.mojo.LwjglGlfwKeycode;
 
 /**
  * Runs a command script from a control button by typing into Minecraft chat.
@@ -14,7 +13,7 @@ public final class CommandRunner {
 
     private CommandRunner() { }
 
-    /** Holds the key for a moment, like a finger would; an instant press and release can be missed by the game. */
+    /** The platform layer takes Android key codes (not GLFW ones). Holds the key for a moment, like a finger would; an instant press and release can be missed by the game. */
     private static void tap(int key) throws InterruptedException {
         PLATFORM.sendKeyEvent(key, true, CallbackBridge.getCurrentMods());
         Thread.sleep(90);
@@ -38,11 +37,11 @@ public final class CommandRunner {
                     }
                     // T opens chat if it is closed and does nothing if chat is already open;
                     // the whole line (with its leading slash) is then typed as text.
-                    tap(LwjglGlfwKeycode.GLFW_KEY_T);
+                    tap(android.view.KeyEvent.KEYCODE_T);
                     Thread.sleep(400);
                     PLATFORM.sendBulkUnicodeEvent(line, 0);
                     Thread.sleep(200);
-                    tap(LwjglGlfwKeycode.GLFW_KEY_ENTER);
+                    tap(android.view.KeyEvent.KEYCODE_ENTER);
                     Thread.sleep(200);
                 }
             } catch (Exception ignored) {
