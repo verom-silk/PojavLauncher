@@ -93,6 +93,7 @@ public class FeaturesFragment extends Fragment {
         add(PLAY, R.drawable.ic_px_home, "Host World", "Invite friends into your world over the internet", "lan online invite friends venom link host", () -> open(HostWorldFragment.class, HostWorldFragment.TAG));
         add(GET, R.drawable.ic_tile_mods, "Mods and packs", "Mods, resource packs and shaders from Modrinth", "browse download shader texture", () -> open(BrowseFragment.class, BrowseFragment.TAG));
         add(GET, R.drawable.ic_modpack, "Modpacks", "Ready-made packs to download", "modpack", () -> open(SearchModFragment.class, SearchModFragment.TAG));
+        add(GET, R.drawable.ic_modpack, "Installed mods", "See, switch off or delete the mods of a profile", "mods list installed count enable disable remove", () -> open(InstalledModsFragment.class, InstalledModsFragment.TAG));
         add(GET, R.drawable.ic_modpack, "Mod Updater", "Update your mods and share your mod list", "mods update upgrade share profile code", () -> open(ModUpdaterFragment.class, ModUpdaterFragment.TAG));
         add(GET, R.drawable.ic_px_book, "Skin Studio", "Paint your own skin", "skin paint draw editor pixel", () -> open(SkinStudioFragment.class, SkinStudioFragment.TAG));
         add(GET, R.drawable.ic_px_book, "Pack Studio", "Build and share your own pack", "venom lite fps pvp creator", () -> open(PacksFragment.class, PacksFragment.TAG));

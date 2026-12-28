@@ -24,6 +24,11 @@ public class VenomLinkClient implements ClientModInitializer {
                 Screens.getButtons(screen).add(b);
             }
         });
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (!VenomTitleScreen.classic && client.screen != null && client.screen.getClass() == TitleScreen.class) {
+                client.setScreen(new VenomTitleScreen());
+            }
+        });
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> PinggyTunnel.stop());
     }
 
