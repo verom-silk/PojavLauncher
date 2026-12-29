@@ -50,12 +50,14 @@ public class VenomTitleScreen extends Screen {
         slots.clear();
         File[] jars = FabricLoader.getInstance().getGameDir().resolve("mods").toFile().listFiles((d, n) -> n.endsWith(".jar"));
         modCount = jars == null ? 0 : jars.length;
-        int w = 220, x = width / 2 - w / 2, y = height / 2 - 28;
+        int w = 220, x = width / 2 - w / 2, y = height / 2 - 40;
         add("Singleplayer", null, false, x, y, w, 24, () -> minecraft.setScreen(new SelectWorldScreen(this)));
         add("Multiplayer", null, false, x, y + 28, w, 24, () -> minecraft.setScreen(new JoinMultiplayerScreen(this)));
         add("Play with friends", "Venom Link  -  cracked friends can join", true, x, y + 56, w, 32, () -> minecraft.setScreen(new LinkScreen(this)));
-        add("Options", null, false, x, y + 92, 108, 24, () -> minecraft.setScreen(new OptionsScreen(this, minecraft.options)));
-        add("Quit", null, false, x + 112, y + 92, 108, 24, () -> minecraft.stop());
+        add("Mods (" + modCount + ")", null, false, x, y + 92, 108, 24, () -> minecraft.setScreen(new ModsListScreen(this)));
+        add("Skins", null, false, x + 112, y + 92, 108, 24, () -> minecraft.setScreen(new SkinsListScreen(this)));
+        add("Options", null, false, x, y + 120, 108, 24, () -> minecraft.setScreen(new OptionsScreen(this, minecraft.options)));
+        add("Quit", null, false, x + 112, y + 120, 108, 24, () -> minecraft.stop());
         add("Classic menu", null, false, width - 84, height - 24, 78, 18, () -> {
             classic = true;
             minecraft.setScreen(new TitleScreen());
@@ -63,13 +65,13 @@ public class VenomTitleScreen extends Screen {
     }
 
     /** Filled rectangle with the corners cut, so it looks rounded at pixel scale. */
-    private static void pill(GuiGraphics g, int x, int y, int w, int h, int color) {
+    static void pill(GuiGraphics g, int x, int y, int w, int h, int color) {
         g.fill(x + 2, y, x + w - 2, y + h, color);
         g.fill(x, y + 2, x + w, y + h - 2, color);
         g.fill(x + 1, y + 1, x + w - 1, y + h - 1, color);
     }
 
-    private static void disc(GuiGraphics g, int cx, int cy, int r, int rgb, int alpha) {
+    static void disc(GuiGraphics g, int cx, int cy, int r, int rgb, int alpha) {
         for (int dy = -r; dy <= r; dy += 2) {
             int hw = (int) Math.sqrt((double) r * r - (double) dy * dy);
             g.fill(cx - hw, cy + dy, cx + hw, cy + dy + 2, (alpha << 24) | rgb);
@@ -100,8 +102,8 @@ public class VenomTitleScreen extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
         super.render(g, mouseX, mouseY, delta);
         int logoSize = 56;
-        g.blit(RenderPipelines.GUI_TEXTURED, LOGO, width / 2 - logoSize / 2, height / 2 - 108, 0f, 0f, logoSize, logoSize, 128, 128, 128, 128);
-        g.drawCenteredString(font, Component.literal("VENOM LAUNCHER").withStyle(ChatFormatting.BOLD), width / 2, height / 2 - 46, 0xFFC4B5FD);
+        g.blit(RenderPipelines.GUI_TEXTURED, LOGO, width / 2 - logoSize / 2, height / 2 - 114, 0f, 0f, logoSize, logoSize, 128, 128, 128, 128);
+        g.drawCenteredString(font, Component.literal("VENOM LAUNCHER").withStyle(ChatFormatting.BOLD), width / 2, height / 2 - 54, 0xFFC4B5FD);
         for (Slot s : slots) {
             Button b = s.button;
             boolean hot = b.isHoveredOrFocused();

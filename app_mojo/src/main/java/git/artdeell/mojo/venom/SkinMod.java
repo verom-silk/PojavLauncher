@@ -49,4 +49,46 @@ public final class SkinMod {
                 })
                 .setNegativeButton("Later", null).show();
     }
+
+    private static File library(android.content.Context c) {
+        File d = new File(c.getFilesDir(), "venom_skin_library");
+        d.mkdirs();
+        return d;
+    }
+
+    /** Keeps a copy of every skin the person applies, so the in-game Skins screen can offer them again. */
+    public static void addToLibrary(android.content.Context c, File skin) {
+        try {
+            File dst = new File(library(c), "skin_" + new java.text.SimpleDateFormat("MMdd_HHmmss", java.util.Locale.US).format(new java.util.Date()) + ".png");
+            try (java.io.InputStream in = new java.io.FileInputStream(skin); java.io.FileOutputStream out = new java.io.FileOutputStream(dst)) {
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            }
+            File[] all = library(c).listFiles();
+            if (all != null && all.length > 20) {
+                java.util.Arrays.sort(all, (a, b) -> Long.compare(a.lastModified(), b.lastModified()));
+                for (int k = 0; k < all.length - 20; k++) all[k].delete();
+            }
+        } catch (Exception ignored) { }
+    }
+
+    /** Copies the library into the profile's folder where the in-game Skins screen reads it. */
+    public static void syncLibrary(android.content.Context c, Instance inst) {
+        try {
+            File[] all = library(c).listFiles();
+            if (all == null) return;
+            File dst = new File(inst.getGameDirectory(), "CustomSkinLoader/LocalSkin/venom_library");
+            dst.mkdirs();
+            for (File f : all) {
+                File t = new File(dst, f.getName());
+                if (t.exists() && t.length() == f.length()) continue;
+                try (java.io.InputStream in = new java.io.FileInputStream(f); java.io.FileOutputStream out = new java.io.FileOutputStream(t)) {
+                    byte[] buf = new byte[8192];
+                    int n;
+                    while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                }
+            }
+        } catch (Exception ignored) { }
+    }
 }

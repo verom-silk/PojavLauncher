@@ -267,6 +267,7 @@ public class SkinsFragment extends Fragment {
                 dir.mkdirs();
                 copyFile(f, new File(dir, safe + ".png"));
             }
+            git.artdeell.mojo.venom.SkinMod.addToLibrary(requireContext(), f);
             Toast.makeText(requireContext(), "Skin saved for " + user, Toast.LENGTH_LONG).show();
             git.artdeell.mojo.venom.SkinMod.offerInstall(requireActivity());
             loadCurrent();
