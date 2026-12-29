@@ -87,6 +87,7 @@ public class FeaturesFragment extends Fragment {
 
         mAll.clear();
         String PLAY = "PLAY", GET = "GET CONTENT", WORLD = "WORLDS AND FRIENDS", FIX = "FIX AND SPEED UP", SET = "CONTROLS AND SETTINGS";
+        add(PLAY, R.drawable.ic_px_book, "Tutorial", "Step-by-step guide: play, mods, FPS, friends", "help guide how learn fps boost start", () -> open(TutorialFragment.class, TutorialFragment.TAG));
         add(PLAY, R.drawable.ic_tile_versions, "Versions", "Pick a version on Home", "profile version", () -> Tools.backToMainMenu(requireActivity()));
         add(PLAY, R.drawable.ic_px_zap, "New installation", "Create a fresh profile", "profile create", this::newInstallation);
         add(PLAY, R.drawable.ic_venom_servers, "Join Room", "Paste a friend's code or address and join", "friend join code ip server", this::joinRoom);

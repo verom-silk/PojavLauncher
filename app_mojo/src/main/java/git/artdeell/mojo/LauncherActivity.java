@@ -181,6 +181,17 @@ public class LauncherActivity extends BaseActivity {
         setupBottomNav();
         git.artdeell.mojo.venom.UpdateChecker.check(this, false);
         getWindow().getDecorView().post(() -> handleVenomIntent(getIntent()));
+        getWindow().getDecorView().postDelayed(() -> {
+            try {
+                android.content.SharedPreferences sp = androidx.preference.PreferenceManager.getDefaultSharedPreferences(this);
+                if (sp.getBoolean("venom_tutorial_seen", false) || isFinishing()) return;
+                sp.edit().putBoolean("venom_tutorial_seen", true).apply();
+                new android.app.AlertDialog.Builder(this).setTitle("Welcome to Venom Launcher")
+                        .setMessage("New here? The tutorial shows how to play, install mods, boost FPS and play with friends. You can open it any time from Features > Tutorial.")
+                        .setPositiveButton("Open tutorial", (d, w) -> Tools.swapFragment(this, git.artdeell.mojo.fragments.TutorialFragment.class, git.artdeell.mojo.fragments.TutorialFragment.TAG, null))
+                        .setNegativeButton("Later", null).show();
+            } catch (Throwable ignored) { }
+        }, 1500);
         mRequestPermissionLauncher = this.registerForActivityResult(
                 new ActivityResultContracts.RequestPermission(),
                 isAllowed -> {
