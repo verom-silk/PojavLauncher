@@ -218,6 +218,7 @@ public class LauncherActivity extends BaseActivity {
         super.onResume();
         new git.artdeell.mojo.servers.ServerStore(this).recordFromLog();
         git.artdeell.mojo.venom.VenomStats.finishPending(this);
+        git.artdeell.mojo.venom.HostWorld.autoInstall(this);
         java.io.File venomSwitch = new java.io.File(Tools.DIR_GAME_HOME, "venom_switch.txt");
         if (venomSwitch.exists()) {
             String id = null;

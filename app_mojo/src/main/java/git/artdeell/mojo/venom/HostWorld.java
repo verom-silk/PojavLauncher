@@ -98,4 +98,29 @@ public final class HostWorld {
     public static void disableFiles(java.util.List<File> files) {
         for (File f : files) f.renameTo(new File(f.getParentFile(), f.getName() + ".disabled"));
     }
+
+    private static final java.util.concurrent.atomic.AtomicBoolean AUTO_BUSY = new java.util.concurrent.atomic.AtomicBoolean(false);
+
+    /** Installs Venom Link (and Fabric API) by itself in the selected Fabric 1.21.11 profile, so Venom's menu just appears. */
+    public static void autoInstall(final android.app.Activity act) {
+        try {
+            if (!androidx.preference.PreferenceManager.getDefaultSharedPreferences(act).getBoolean("venom_auto_link", true)) return;
+            final Instance inst = git.artdeell.mojo.instances.Instances.loadSelectedInstance();
+            if (inst == null || inst.versionId == null) return;
+            ProfileInfo info = ProfileInfo.parse(inst.versionId);
+            if (!"fabric".equals(info.loader) || !"1.21.11".equals(info.mc)) return;
+            if (isVenomLinkInstalled(inst)) return;
+            if (!AUTO_BUSY.compareAndSet(false, true)) return;
+            android.widget.Toast.makeText(act, "Setting up the Venom menu for this profile...", android.widget.Toast.LENGTH_SHORT).show();
+            final android.content.Context app = act.getApplicationContext();
+            new Thread(() -> {
+                String msg;
+                try { installVenomLink(app, inst); msg = "Venom menu ready. It shows next time you play."; }
+                catch (Exception e) { msg = "Could not set up the Venom menu (needs internet): " + e.getMessage(); }
+                final String m = msg;
+                AUTO_BUSY.set(false);
+                act.runOnUiThread(() -> android.widget.Toast.makeText(act, m, android.widget.Toast.LENGTH_LONG).show());
+            }).start();
+        } catch (Throwable ignored) { }
+    }
 }
