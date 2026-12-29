@@ -204,6 +204,20 @@ public class ControlButton extends TextView implements ControlInterface {
 
 
 
+    @Override
+    public boolean onLongClick(View v) {
+        ControlData p = getProperties();
+        if (p.command != null && !p.command.isEmpty() && getControlLayoutParent().getModifiable()) {
+            new android.app.AlertDialog.Builder(getContext())
+                    .setItems(new String[]{"Edit command", "Position, size and look"}, (d, i) -> {
+                        if (i == 0) git.artdeell.mojo.venom.CommandDialog.edit(getContext(), this);
+                        else ControlInterface.super.onLongClick(v);
+                    }).show();
+            return true;
+        }
+        return ControlInterface.super.onLongClick(v);
+    }
+
     @SuppressWarnings("BooleanMethodIsAlwaysInverted")
     public boolean triggerToggle(){
         //returns true a the toggle system is triggered

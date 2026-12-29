@@ -180,6 +180,7 @@ public class LauncherActivity extends BaseActivity {
         bindViews();
         setupBottomNav();
         git.artdeell.mojo.venom.UpdateChecker.check(this, false);
+        getWindow().getDecorView().post(() -> handleVenomIntent(getIntent()));
         mRequestPermissionLauncher = this.registerForActivityResult(
                 new ActivityResultContracts.RequestPermission(),
                 isAllowed -> {
@@ -413,5 +414,20 @@ public class LauncherActivity extends BaseActivity {
         mFragmentView = findViewById(R.id.container_fragment);
         mSettingsButton = findViewById(R.id.setting_button);
         mProgressLayout = findViewById(R.id.progress_layout);
+    }
+
+    @Override
+    protected void onNewIntent(android.content.Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleVenomIntent(intent);
+    }
+
+    private void handleVenomIntent(android.content.Intent intent) {
+        if (intent == null || !"venom.IMPORT_WORLD".equals(intent.getAction()) || intent.getData() == null) return;
+        android.os.Bundle b = new android.os.Bundle();
+        b.putString("import_uri", intent.getData().toString());
+        intent.setAction(null);
+        Tools.swapFragment(this, git.artdeell.mojo.fragments.WorldsFragment.class, git.artdeell.mojo.fragments.WorldsFragment.TAG, b);
     }
 }

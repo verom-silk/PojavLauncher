@@ -37,6 +37,8 @@ public class InstalledModsFragment extends Fragment {
     public static final String TAG = "InstalledModsFragment";
     private LinearLayout mRoot;
     private Instance mInst;
+    private String mQuery = "";
+    private List<Item> mItems = new ArrayList<>();
 
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle b) {
@@ -64,6 +66,7 @@ public class InstalledModsFragment extends Fragment {
         mRoot.addView(VenomUi.text(c, "Reading mods...", 13, st, false));
         new Thread(() -> {
             List<Item> items = scan();
+            mItems = items;
             if (!isAdded()) return;
             requireActivity().runOnUiThread(() -> show(items));
         }).start();
@@ -112,7 +115,17 @@ public class InstalledModsFragment extends Fragment {
         top.addView(VenomUi.text(c, items.size() + " mods  |  " + on + " on  |  " + (items.size() - on) + " off", 17, getResources().getColor(R.color.accent_light), true));
         top.addView(VenomUi.text(c, items.isEmpty() ? "No mods here yet. Install some from Features > Mods and packs." : "Switch a mod off to keep it but not load it. Changes apply next launch.", 12, st, false));
         mRoot.addView(top);
+        if (items.size() > 6) {
+            android.widget.EditText q = new android.widget.EditText(c);
+            q.setHint("Search mods");
+            q.setSingleLine(true);
+            q.setText(mQuery);
+            q.setOnEditorActionListener((v, a, e) -> { mQuery = v.getText().toString().trim(); show(mItems); return true; });
+            mRoot.addView(q);
+        }
         for (Item it : items) {
+            if (!mQuery.isEmpty() && !it.name.toLowerCase().contains(mQuery.toLowerCase())
+                    && !it.file.getName().toLowerCase().contains(mQuery.toLowerCase())) continue;
             LinearLayout row = VenomUi.card(c);
             LinearLayout line = new LinearLayout(c);
             line.setOrientation(LinearLayout.HORIZONTAL);

@@ -78,4 +78,35 @@ public final class CommandDialog {
                 })
                 .setNegativeButton("Cancel", null).show();
     }
+
+    /** Edit the name and script of an existing command button. */
+    public static void edit(Context c, git.artdeell.mojo.input.buttons.ControlButton btn) {
+        ControlData cd = btn.getProperties();
+        LinearLayout l = new LinearLayout(c);
+        l.setOrientation(LinearLayout.VERTICAL);
+        int p = VenomUi.dp(c, 20);
+        l.setPadding(p, p / 2, p, 0);
+        final EditText name = new EditText(c);
+        name.setSingleLine(true);
+        name.setText(cd.name);
+        l.addView(name);
+        final EditText cmd = new EditText(c);
+        cmd.setMinLines(4);
+        cmd.setGravity(android.view.Gravity.TOP);
+        cmd.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+        cmd.setText(cd.command);
+        l.addView(cmd);
+        l.addView(VenomUi.text(c, "One command per line. delay:500 waits half a second.", 12,
+                c.getResources().getColor(R.color.secondary_text), false));
+        new AlertDialog.Builder(c).setTitle("Edit command button").setView(l)
+                .setPositiveButton("Save", (d, w) -> {
+                    String script = cmd.getText().toString().trim();
+                    if (script.isEmpty()) return;
+                    String n = name.getText().toString().trim();
+                    cd.name = n.isEmpty() ? "CMD" : n;
+                    cd.command = script;
+                    btn.updateProperties();
+                })
+                .setNegativeButton("Cancel", null).show();
+    }
 }

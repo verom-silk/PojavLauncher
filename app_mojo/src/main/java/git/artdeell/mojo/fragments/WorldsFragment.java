@@ -96,6 +96,9 @@ public class WorldsFragment extends Fragment {
             long[] sizes = new long[worlds.size()];
             for (int i = 0; i < sizes.length; i++) sizes[i] = size(worlds.get(i));
             ui(() -> build(inst, worlds, backups, sizes));
+            Bundle args = getArguments();
+            String iu = args == null ? null : args.getString("import_uri");
+            if (iu != null) { args.remove("import_uri"); ui(() -> onPicked(Uri.parse(iu))); }
         }).start();
     }
 
@@ -119,6 +122,11 @@ public class WorldsFragment extends Fragment {
         actions.addView(imp, VenomUi.weight(c, 0));
         actions.addView(all, VenomUi.weight(c, 10));
         mRoot.addView(actions);
+        TextView link = VenomUi.button(c, "Import from link", false);
+        LinearLayout.LayoutParams lkp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lkp.topMargin = VenomUi.dp(c, 8);
+        mRoot.addView(link, lkp);
+        link.setOnClickListener(v -> importFromLink());
         imp.setOnClickListener(v -> mPick.launch("application/zip"));
         all.setOnClickListener(v -> {
             if (worlds.isEmpty()) { toast("No worlds to back up."); return; }
@@ -197,6 +205,27 @@ public class WorldsFragment extends Fragment {
                     else if (which == 1) sendZip(f);
                     else confirmDelete(f, true);
                 }).show();
+    }
+
+    /** Downloads a world .zip from a direct link the person pastes, then imports it. */
+    private void importFromLink() {
+        Context c = requireContext();
+        EditText et = new EditText(c);
+        et.setHint("https://... direct link to a world .zip");
+        et.setSingleLine(true);
+        new AlertDialog.Builder(c).setTitle("Import from link").setView(et)
+                .setPositiveButton("Download", (d, w) -> {
+                    String url = et.getText().toString().trim();
+                    if (!url.startsWith("http")) { toast("Paste a full link starting with https://"); return; }
+                    run("Downloading...", () -> {
+                        File tmp = new File(requireContext().getCacheDir(), "venom_map.zip");
+                        git.artdeell.mojo.venom.ModrinthUtil.download(url, tmp);
+                        try (InputStream in = new FileInputStream(tmp)) { unzipWorld(in, "Downloaded world"); }
+                        finally { tmp.delete(); }
+                        return "World imported.";
+                    });
+                })
+                .setNegativeButton("Cancel", null).show();
     }
 
     private interface Job { String go() throws Exception; }
