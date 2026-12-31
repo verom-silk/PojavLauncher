@@ -67,7 +67,7 @@ jobs:
         run: |
           mkdir out
           if [ -n "$VENOM_KS_B64" ]; then
-            echo "$VENOM_KS_B64" | base64 -d > "$PWD/app_mojo/venom-release.jks"
+            printf "%s" "$VENOM_KS_B64" | tr -d " \r\n\"\t" > /tmp/ks.b64; echo "secret length: $(wc -c < /tmp/ks.b64) (expected 3508)"; base64 -d /tmp/ks.b64 > "$PWD/app_mojo/venom-release.jks"
             export VENOM_KS_FILE="$PWD/app_mojo/venom-release.jks"
             export VENOM_KS_PASS="$VENOM_KS_PASS_IN"
             gradle :app_mojo:assembleFullRelease --no-daemon
