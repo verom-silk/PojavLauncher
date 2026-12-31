@@ -50,6 +50,14 @@ public class FeaturesFragment extends Fragment {
         Tools.swapFragment(requireActivity(), f, tag, null);
     }
 
+    private final androidx.activity.result.ActivityResultLauncher<String> mImportControls = registerForActivityResult(
+        new androidx.activity.result.contract.ActivityResultContracts.GetContent(), uri -> {
+            if (uri == null) return;
+            Intent i = new Intent(requireContext(), git.artdeell.mojo.ImportControlActivity.class);
+            i.setData(uri);
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivity(i);
+        });
     private LinearLayout mList;
     private final List<Object[]> mAll = new ArrayList<>();
 
@@ -106,6 +114,7 @@ public class FeaturesFragment extends Fragment {
         add(FIX, R.drawable.ic_px_memory_warning, "Crash Doctor", "Explains why the game crashed and how to fix it", "error log fix closed", () -> open(CrashDoctorFragment.class, CrashDoctorFragment.TAG));
         add(FIX, R.drawable.ic_px_sliders, "Play Stats", "Hours played and sessions", "time hours statistics", () -> open(PlayStatsFragment.class, PlayStatsFragment.TAG));
         add(SET, R.drawable.ic_px_mouse, "Cursor and Mouse", "Cursor style, colour and size", "pointer mouse crosshair", () -> open(CursorFragment.class, "CursorFragment"));
+        add(SET, R.drawable.ic_px_data_import, "Import controls", "Bring a controls layout file (.json) from your phone", "controls layout import copy json other launcher", () -> mImportControls.launch("*/*"));
         add(SET, R.drawable.ic_px_gamepad, "Controls", "Edit on-screen buttons", "touch buttons layout gamepad", () -> startActivity(new Intent(requireContext(), CustomControlsActivity.class)));
         add(SET, R.drawable.ic_tile_settings, "Settings", "Renderer, RAM, Java, video, controls", "graphics renderer java experimental", () -> open(SettingsHubFragment.class, LauncherActivity.SETTING_FRAGMENT_TAG));
         add(SET, R.drawable.ic_tile_more, "More tools", "Install .jar, logs, game folder", "log folder jar", () -> { MainMenuFragment.sShowMoreStrip = true; Tools.backToMainMenu(requireActivity()); });
