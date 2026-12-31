@@ -258,6 +258,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
             // Menu
             java.util.List<String> menuItems = new java.util.ArrayList<>(java.util.Arrays.asList(getResources().getStringArray(R.array.menu_ingame)));
             menuItems.add("Switch account");
+            menuItems.add("Browse mods and packs");
             gameActionArrayAdapter = new git.artdeell.mojo.venom.VenomDrawerAdapter(this, menuItems);
             navDrawer.setBackgroundColor(0xF20D0B1A);
             navDrawer.setDivider(null);
@@ -275,6 +276,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
                      case 3: openQuickSettings(); break;
                      case 4: openCustomControls(); break;
                      case 5: venomSwitchAccountDialog(); break;
+                     case 6: git.artdeell.mojo.venom.InGameBrowser.show(GameActivity.this); break;
                 }
                 drawerLayout.closeDrawers();
             };
