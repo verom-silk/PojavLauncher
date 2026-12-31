@@ -30,7 +30,7 @@ public class VenomDrawerAdapter extends ArrayAdapter<String> {
         if (l.contains("keycode")) return R.drawable.ic_px_letters;
         if (l.contains("quick")) return R.drawable.ic_px_sliders;
         if (l.contains("switch")) return R.drawable.ic_px_switch_arrows_x;
-        if (l.contains("host")) return R.drawable.ic_venom_servers;
+        if (l.contains("browse")) return R.drawable.ic_tile_mods;
         if (l.contains("controls") || l.contains("joystick")) return R.drawable.ic_px_gamepad;
         if (l.contains("add")) return R.drawable.ic_px_edit;
         if (l.contains("load")) return R.drawable.ic_px_folder;
